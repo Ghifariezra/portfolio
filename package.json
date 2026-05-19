@@ -1,0 +1,25 @@
+{
+	"name": "portfolio-api",
+	"type": "module",
+	"version": "0.0.1",
+	"scripts": {
+		"dev": "wrangler dev",
+		"deploy": "wrangler deploy --minify",
+		"cf-typegen": "wrangler types --env-interface CloudflareBindings",
+		"format": "biome format --write .",
+		"lint": "biome lint .",
+		"check": "biome check .",
+		"fix": "biome check --write ."
+	},
+	"dependencies": {
+		"@supabase/supabase-js": "^2.106.0",
+		"hono": "^4.12.19",
+		"jose": "^6.2.3",
+		"zod": "^4.4.3"
+	},
+	"devDependencies": {
+		"@biomejs/biome": "^2.4.15",
+		"typescript": "^6.0.3",
+		"wrangler": "^4.4.0"
+	}
+}
