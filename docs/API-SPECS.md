@@ -1,6 +1,6 @@
-﻿# Flokas API Specifications
+﻿# Portfolio API Specifications
 
-Dokumentasi ini berisi detail spesifikasi API untuk Flokas Portfolio berdasarkan arsitektur Hono Serverless, Zod schemas, dan standar custom `AppResponse`.
+Dokumentasi ini berisi detail spesifikasi API untuk Portfolio berdasarkan arsitektur Hono Serverless, Zod schemas, dan standar custom `AppResponse`.
 
 ## Global Headers
 - `Authorization`: `Bearer <token>` (Dibutuhkan untuk seluruh endpoint mutasi, kecuali login dan contact form).
