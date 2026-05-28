@@ -14,15 +14,26 @@ export const corsMiddleware: MiddlewareHandler<AppContext> = async (
 	c,
 	next,
 ) => {
-	const { ALLOWED_ORIGINS } = c.var.env;
+	const rawOrigins = c.var.env.ALLOWED_ORIGINS;
+	
+	const originsString = Array.isArray(rawOrigins) ? rawOrigins.join(',') : rawOrigins;
+	const origins = originsString.split(",").map((o: string) => o.trim());
 
 	const handler = cors({
-		origin: ALLOWED_ORIGINS.includes("*") ? "*" : ALLOWED_ORIGINS,
+		// Gunakan fungsi untuk menentukan origin secara dinamis
+		origin: (origin) => {
+			// Jika origin request ada di daftar yang diizinkan, kembalikan origin tersebut
+			if (origins.includes(origin)) {
+				return origin;
+			}
+			// Jika tidak, kembalikan origin pertama dari daftar (fallback)
+			return origins[0];
+		},
 		allowMethods: ["GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"],
 		allowHeaders: ["Content-Type", "Authorization", "x-request-id"],
 		exposeHeaders: ["x-request-id"],
 		maxAge: 86400,
-		credentials: !ALLOWED_ORIGINS.includes("*"),
+		credentials: true,
 	});
 
 	return handler(c, next);

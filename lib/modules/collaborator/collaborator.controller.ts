@@ -15,6 +15,16 @@ import { CollaboratorService } from "./collaborator.service";
 
 export class CollaboratorController extends BaseController {
 	// --- Collaborators ---
+	public getCollaborators = (c: Context<AppContext>) =>
+		this.handle(c, async () => {
+			const service = CollaboratorService.getInstance({
+				db: c.get("db"),
+				env: c.get("env"),
+			});
+			const collabs = await service.getCollaborators();
+			return ok(c, collabs);
+		});
+
 	public upsertCollaborator = (c: Context<AppContext>) =>
 		this.handle(c, async () => {
 			const body = await validateBody(c, UpsertCollaboratorSchema);

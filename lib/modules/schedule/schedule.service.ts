@@ -25,7 +25,7 @@ export class ScheduleService extends BaseService {
 	public async upsertSchedule(
 		payload: UpsertSchedulePayload,
 	): Promise<ScheduleObject> {
-		const { data, error } = await this.db.rpc("upsert_schedule", {
+		const { data, error } = await this.db.schema("portfolio").rpc("upsert_schedule", {
 			p_publish_status: payload.publish_status,
 			p_blog_id: payload.blog_id ?? null,
 			p_project_id: payload.project_id ?? null,
@@ -40,7 +40,7 @@ export class ScheduleService extends BaseService {
 	 * Delete a schedule
 	 */
 	public async deleteSchedule(id: string): Promise<void> {
-		const { error } = await this.db.rpc("delete_schedule", {
+		const { error } = await this.db.schema("portfolio").rpc("delete_schedule", {
 			p_id: id,
 		});
 

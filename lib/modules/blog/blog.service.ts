@@ -1,6 +1,6 @@
 import { BaseService, type ServiceContext } from "@lib/core/service";
 import type { UpsertBlogSchema } from "@lib/shared/schemas";
-import type { BlogObject } from "@lib/shared/types";
+import type { BlogListItem, BlogObject } from "@lib/shared/types";
 import type { z } from "zod";
 
 type UpsertBlogPayload = z.infer<typeof UpsertBlogSchema>;
@@ -19,11 +19,70 @@ export class BlogService extends BaseService {
 		return BlogService.instance;
 	}
 
+	public async uploadImage(file: File): Promise<string> {
+		const fileExt = file.name.split(".").pop();
+		const fileName = `${crypto.randomUUID()}.${fileExt}`;
+		const filePath = `blogs/${fileName}`;
+
+		const { error: uploadError } = await this.db.storage
+			.from("Portofolio-v2")
+			.upload(filePath, file);
+
+		if (uploadError) {
+			this.unwrap(null, uploadError);
+		}
+
+		const { data } = this.db.storage
+			.from("Portofolio-v2")
+			.getPublicUrl(filePath);
+
+		return data.publicUrl;
+	}
+
+	public async deleteImage(imageUrl: string): Promise<void> {
+		try {
+			const bucketName = "Portofolio-v2";
+			const urlParts = imageUrl.split(`/public/${bucketName}/`);
+			if (urlParts.length !== 2) return;
+
+			const filePath = urlParts[1];
+			const { error } = await this.db.storage
+				.from(bucketName)
+				.remove([filePath]);
+
+			if (error) {
+				this.unwrap(null, error);
+			}
+		} catch {
+			// Tidak crash jika file sudah tidak ada
+		}
+	}
+
+	public async getBlogs(): Promise<BlogListItem[]> {
+		const { data, error } = await this.db
+			.schema("portfolio")
+			.from("vw_blog_list")
+			.select("*");
+
+		return this.unwrap<BlogListItem[]>(data, error);
+	}
+
+	public async getBlogById(id: string): Promise<BlogObject> {
+		const { data, error } = await this.db
+			.schema("portfolio")
+			.from("vw_blog_list")
+			.select("*")
+			.eq("id", id)
+			.single();
+
+		return this.unwrap<BlogObject>(data, error);
+	}
+
 	/**
 	 * Upsert a blog (Create or Update)
 	 */
 	public async upsertBlog(payload: UpsertBlogPayload): Promise<BlogObject> {
-		const { data, error } = await this.db.rpc("upsert_blog", {
+		const { data, error } = await this.db.schema("portfolio").rpc("upsert_blog", {
 			p_id: payload.id ?? null,
 			p_user_id: payload.user_id,
 			p_title: payload.title,
@@ -44,7 +103,7 @@ export class BlogService extends BaseService {
 	 * Delete a blog
 	 */
 	public async deleteBlog(id: string): Promise<void> {
-		const { error } = await this.db.rpc("delete_blog", {
+		const { error } = await this.db.schema("portfolio").rpc("delete_blog", {
 			p_id: id,
 		});
 
@@ -57,7 +116,7 @@ export class BlogService extends BaseService {
 	 * Assign Tags to Blog
 	 */
 	public async assignTags(blogId: string, tagIds: string[]): Promise<void> {
-		const { error } = await this.db.rpc("assign_blog_tags", {
+		const { error } = await this.db.schema("portfolio").rpc("assign_blog_tags", {
 			p_blog_id: blogId,
 			p_tag_ids: tagIds,
 		});

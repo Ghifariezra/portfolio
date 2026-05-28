@@ -10,7 +10,8 @@
 		"paths": {
 			"@/*": ["./src/*"],
 			"@lib/*": ["./lib/*"]
-		}
+		},
+		"types": ["node", "@cloudflare/workers-types"]
 	},
 	"include": ["src/**/*", "lib/**/*", "worker-configuration.d.ts"],
 	"exclude": ["node_modules", ".wrangler"]

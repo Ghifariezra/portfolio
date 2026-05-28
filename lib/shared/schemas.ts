@@ -161,7 +161,7 @@ export const UpsertCollaboratorLinkSchema = z.object({
 // --- Miscellaneous Validations ---
 export const UpsertMessageSchema = z.object({
 	id: UUIDSchema.nullable().optional(),
-	user_id: UUIDSchema,
+	user_id: UUIDSchema.optional(), // Can be null for anonymous messages
 	name: z.string().min(1),
 	email: z.string().email(),
 	message: z.string().min(1),

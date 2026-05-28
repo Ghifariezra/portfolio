@@ -13,6 +13,16 @@ import { TaxonomyService } from "./taxonomy.service";
 export class TaxonomyController extends BaseController {
 	// --- Tags ---
 
+	public getAllTags = (c: Context<AppContext>) =>
+		this.handle(c, async () => {
+			const service = TaxonomyService.getInstance({
+				db: c.get("db"),
+				env: c.get("env"),
+			});
+			const tags = await service.getAllTags();
+			return ok(c, tags);
+		});
+
 	public upsertTag = (c: Context<AppContext>) =>
 		this.handle(c, async () => {
 			const body = await validateBody(c, UpsertTagSchema);
@@ -41,10 +51,22 @@ export class TaxonomyController extends BaseController {
 
 	// --- Categories ---
 
+	public getAllCategories = (c: Context<AppContext>) =>
+		this.handle(c, async () => {
+			const service = TaxonomyService.getInstance({
+				db: c.get("db"),
+				env: c.get("env"),
+			});
+			const categories = await service.getAllCategories();
+			return ok(c, categories);
+		});
+
 	public upsertCategory = (c: Context<AppContext>) =>
 		this.handle(c, async () => {
 			const body = await validateBody(c, UpsertCategorySchema);
 			if (!body.ok) return body.response;
+
+			console.log("Upserting category with data:", body.data);
 
 			const service = TaxonomyService.getInstance({
 				db: c.get("db"),

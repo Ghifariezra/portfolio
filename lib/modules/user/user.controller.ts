@@ -1,6 +1,6 @@
 import type { AppContext } from "@lib/core/context";
 import { BaseController } from "@lib/core/controller";
-import { ok } from "@lib/core/response";
+import { noContent, ok } from "@lib/core/response";
 import { LoginSchema, UpsertUserSchema } from "@lib/shared/schemas";
 import { validateBody } from "@lib/utils/validate";
 import type { Context } from "hono";
@@ -8,6 +8,26 @@ import { UserService } from "./user.service";
 import { signToken } from "@lib/middleware/auth";
 
 export class UserController extends BaseController {
+	public me = (c: Context<AppContext>) =>
+		this.handle(c, async () => {
+			const userId = c.get("userId");
+			return ok(c, { userId });
+		});
+
+	public logout = (c: Context<AppContext>) =>
+		this.handle(c, async () => {
+			const isProd = c.get("env").APP_ENV === "production";
+			const secureFlag = isProd ? "Secure;" : "";
+			const sameSite = isProd ? "Strict" : "Lax";
+
+			c.header(
+				'Set-Cookie',
+				`token=; HttpOnly; ${secureFlag} SameSite=${sameSite}; Path=/; Max-Age=0`
+			);
+
+			return noContent(c);
+		});
+
 	public login = (c: Context<AppContext>) =>
 		this.handle(c, async () => {
 			const body = await validateBody(c, LoginSchema);
@@ -24,6 +44,17 @@ export class UserController extends BaseController {
 				c.get("env").JWT_SECRET,
 				"3d"
 			);
+
+			// Tentukan flag Secure dan SameSite berdasarkan environment
+			const isProd = c.get("env").APP_ENV === "production";
+			const secureFlag = isProd ? "Secure;" : "";
+			const sameSite = isProd ? "Strict" : "Lax";
+
+			c.header(
+				'Set-Cookie',
+				`token=${token}; HttpOnly; ${secureFlag} SameSite=${sameSite}; Path=/; Max-Age=259200`
+			);
+
 			return ok(c, { user, token });
 		});
 

@@ -9,6 +9,13 @@ import type {
 } from "@lib/shared/types";
 import type { z } from "zod";
 
+type VWCollaboratorDetails = {
+	id: string;
+	name: string;
+	role: string | null;
+	links: CollaboratorLinkObject[];
+};
+
 export class CollaboratorService extends BaseService {
 	private static instance: CollaboratorService;
 
@@ -24,10 +31,19 @@ export class CollaboratorService extends BaseService {
 	}
 
 	// --- Collaborators ---
+	public async getCollaborators(): Promise<VWCollaboratorDetails[]> {
+		const { data, error } = await this.db
+			.schema("portfolio")
+			.from("vw_collaborator_details")
+			.select("*");
+			
+		return this.unwrap<VWCollaboratorDetails[]>(data, error);
+	}
+
 	public async upsertCollaborator(
 		payload: z.infer<typeof UpsertCollaboratorSchema>,
 	): Promise<CollaboratorObject> {
-		const { data, error } = await this.db.rpc("upsert_collaborator", {
+		const { data, error } = await this.db.schema("portfolio").rpc("upsert_collaborator", {
 			p_id: payload.id ?? null,
 			p_name: payload.name,
 			p_role: payload.role ?? null,
@@ -36,7 +52,7 @@ export class CollaboratorService extends BaseService {
 	}
 
 	public async deleteCollaborator(id: string): Promise<void> {
-		const { error } = await this.db.rpc("delete_collaborator", { p_id: id });
+		const { error } = await this.db.schema("portfolio").rpc("delete_collaborator", { p_id: id });
 		if (error) this.unwrap(null, error);
 	}
 
@@ -44,7 +60,7 @@ export class CollaboratorService extends BaseService {
 	public async upsertCollaboratorLink(
 		payload: z.infer<typeof UpsertCollaboratorLinkSchema>,
 	): Promise<CollaboratorLinkObject> {
-		const { data, error } = await this.db.rpc("upsert_collaborator_link", {
+		const { data, error } = await this.db.schema("portfolio").rpc("upsert_collaborator_link", {
 			p_id: payload.id ?? null,
 			p_collaborator_id: payload.collaborator_id,
 			p_platform: payload.platform,
@@ -54,7 +70,7 @@ export class CollaboratorService extends BaseService {
 	}
 
 	public async deleteCollaboratorLink(id: string): Promise<void> {
-		const { error } = await this.db.rpc("delete_collaborator_link", {
+		const { error } = await this.db.schema("portfolio").rpc("delete_collaborator_link", {
 			p_id: id,
 		});
 		if (error) this.unwrap(null, error);

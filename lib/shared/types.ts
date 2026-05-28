@@ -218,3 +218,128 @@ export interface CategoryObject {
 	name: string;
 	slug: string;
 }
+
+
+export interface ProjectListItem {
+	id: string;
+	title: string;
+	slug: string;
+	description: string | null;
+	content: string | null;
+	image: string | null;
+	development_status: string;
+	progress: number;
+	embed_url: string | null;
+	embed_type: string | null;
+	created_at: string;
+	updated_at: string;
+
+	// Category Data
+	category_id: string | null;
+	category_name: string | null;
+	category_slug: string | null;
+
+	// Schedule Data
+	publish_status: "draft" | "published" | "scheduled" | "archived";
+	publish_date: string | null;
+
+	// Lock Data
+	is_locked: boolean;
+	locked_by: string | null;
+
+	// JSON Aggregations
+	tags: TagObject[];
+	collaborators: CollaboratorObject[];
+}
+
+export interface BlogListItem {
+	id: UUID;
+	title: string;
+	slug: string;
+	description: string | null;
+	content: string | null;
+	image: string | null;
+	type_language: string | null;
+	progress: number;
+	embed_url: string | null;
+	embed_type: string | null;
+	created_at: string;
+	updated_at: string;
+
+	// Schedule Data
+	publish_status: "draft" | "published" | "scheduled" | "archived";
+	publish_date: string | null;
+	scheduled_at: string | null;
+	published_at: string | null;
+
+	// Lock Data
+	is_locked: boolean;
+	locked_by: UUID | null;
+
+	// JSON Aggregations
+	tags: TagObject[];
+}
+
+
+export interface PublishStatusSummary {
+	draft: number;
+	scheduled: number;
+	published: number;
+	archived: number;
+	total: number;
+}
+
+export interface BatchJobsSummary {
+	success: number;
+	pending: number;
+	failed: number;
+	total: number;
+}
+
+export interface DashboardAnalytics {
+	total_projects: number;
+	new_projects_this_week: number;
+	published_blogs: number;
+	unread_messages: number;
+	pending_jobs: number;
+	publish_status_summary: PublishStatusSummary;
+	batch_jobs_summary: BatchJobsSummary;
+}
+
+export interface RecentActivity {
+	activity_id: string;
+	type: 'batch_job' | 'schedule' | 'message' | 'draft';
+	status: string;
+	title: string;
+	description: string;
+	created_at: string;
+}
+
+export interface AnalyticsOverviewResponse {
+	metrics: DashboardAnalytics;
+	recentActivities: RecentActivity[];
+}
+
+
+export interface HomeSkills {
+	languages: string[];
+	frameworks: string[];
+	tools: string[];
+}
+
+export interface HomeHero {
+	image: string | null;
+	fullname: string | null;
+	role: string | null;
+	about_me: string | null;
+	cv_url: string | null;
+	github: string | null;
+	linkedin: string | null;
+}
+
+export interface HomeContentResponse {
+	hero: HomeHero | null;
+	skills: HomeSkills;
+	featured_projects: ProjectListItem[];
+	recent_blogs: BlogListItem[];
+}

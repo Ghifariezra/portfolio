@@ -14,6 +14,21 @@ import type { Context } from "hono";
 import { ResumeService } from "./resume.service";
 
 export class ResumeController extends BaseController {
+	public getResume = (c: Context<AppContext>) =>
+		this.handle(c, async () => {
+			const params = validateParams(c, UUIDParamSchema);
+			if (!params.ok) return params.response;
+
+			const userId = params.data.id;
+			const service = ResumeService.getInstance({
+				db: c.get("db"),
+				env: c.get("env"),
+			});
+			const resume = await service.getResumeByUserId(userId);
+
+			return ok(c, resume);
+		});
+
 	// --- Skills ---
 	public upsertSkill = (c: Context<AppContext>) =>
 		this.handle(c, async () => {

@@ -3,6 +3,7 @@ import { authenticate } from "@lib/middleware/auth";
 // Middlewares
 import { bootstrap } from "@lib/middleware/bootstrap";
 import { corsMiddleware } from "@lib/middleware/cors";
+import { analyticsRoutes } from "@lib/modules/analytics/analytics.routes";
 // import { cachedList, cachedDetail, cachedStatic } from "@lib/middleware/cached";
 
 import { batchJobRoutes } from "@lib/modules/batch_job/batch_job.routes";
@@ -11,9 +12,11 @@ import { collaboratorRoutes } from "@lib/modules/collaborator/collaborator.route
 import { lockRoutes } from "@lib/modules/lock/lock.routes";
 import { messageRoutes } from "@lib/modules/message/message.routes";
 import { projectRoutes } from "@lib/modules/project/project.routes";
+import { publicRoutes } from "@lib/modules/public/public.routes";
 import { resumeRoutes } from "@lib/modules/resume/resume.routes";
 import { scheduleRoutes } from "@lib/modules/schedule/schedule.routes";
 import { taxonomyRoutes } from "@lib/modules/taxonomy/taxonomy.routes";
+
 // Routes
 import { userRoutes } from "@lib/modules/user/user.routes";
 import { Hono } from "hono";
@@ -24,7 +27,7 @@ import { secureHeaders } from "hono/secure-headers";
 const app = new Hono<AppContext>();
 
 // ─── Global Middlewares ───────────────────────────────────────────────────────
-app.use("*", secureHeaders()); // Menambahkan HTTP Strict Transport Security & proteksi dari XSS/MIME-Sniffing
+app.use("*", secureHeaders());
 app.use("*", logger());
 app.use("*", prettyJSON({ space: 2, force: true }));
 app.use("*", bootstrap);
@@ -38,10 +41,12 @@ app.use("/api/v1/*", async (c, next) => {
 	// Public bypass condition:
 	// 1. `/api/v1/user/login` - Form login
 	// 2. `/api/v1/messages` dengan PUT - Form kontak dari portofolio tamu
-	// 3. Semua request berbentuk GET dianggap aman & diarahkan menjadi read-only endpoint (di sisi masa depan)
+	// 3. `/api/v1/public/home` - Endpoint publik untuk halaman utama
+	// 4. Semua request berbentuk GET dianggap aman & diarahkan menjadi read-only endpoint (di sisi masa depan)
 	if (
 		path === "/api/v1/user/login" ||
 		(path === "/api/v1/messages" && method === "PUT") ||
+		path.startsWith("/api/v1/public/") ||
 		method === "GET"
 	) {
 		return next();
@@ -64,6 +69,8 @@ api.route("/resume", resumeRoutes);
 api.route("/collaborators", collaboratorRoutes);
 api.route("/messages", messageRoutes);
 api.route("/batch-jobs", batchJobRoutes);
+api.route("/analytics", analyticsRoutes);
+api.route("/public", publicRoutes);
 
 // ─── Caching Implementation (Info Mapping) ────────────────────────────────────
 // Karena saat ini semua routing kita menggunakan data mutation (PUT, DELETE, POST)

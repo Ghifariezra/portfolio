@@ -1,9 +1,8 @@
 import type { AppContext } from "@lib/core/context";
 import { unauthorized } from "@lib/core/response";
 import type { MiddlewareHandler } from "hono";
+import { getCookie } from "hono/cookie";
 import * as jose from "jose";
-
-// ─── Types ────────────────────────────────────────────────────────────────────
 
 type JwtPayload = {
 	sub: string;
@@ -11,27 +10,14 @@ type JwtPayload = {
 	exp?: number;
 };
 
-// ─── Middleware ───────────────────────────────────────────────────────────────
-
-/**
- * Verifies the Bearer JWT from `Authorization` header.
- * Sets `c.var.userId` on success.
- *
- * @example
- * // Apply to all routes in a group
- * app.use("/api/admin/*", authenticate)
- *
- * // Apply to a single route
- * app.post("/api/blogs", authenticate, blogsController.create)
- */
 export const authenticate: MiddlewareHandler<AppContext> = async (c, next) => {
-	const authHeader = c.req.header("Authorization");
+	// 1. Ambil token dari Cookie (bukan dari Header)
+	const token = getCookie(c, "token");
 
-	if (!authHeader?.startsWith("Bearer ")) {
-		return unauthorized(c, "Missing or malformed Authorization header");
+	if (!token) {
+		return unauthorized(c, "Authentication token missing");
 	}
 
-	const token = authHeader.slice(7);
 	const { JWT_SECRET } = c.var.env;
 
 	try {
@@ -65,16 +51,12 @@ export const authenticate: MiddlewareHandler<AppContext> = async (c, next) => {
  * Same as `authenticate` but does NOT block — useful for optional auth routes.
  * Sets `c.var.userId` if a valid token is present, otherwise leaves it null.
  */
-export const authenticateOptional: MiddlewareHandler<AppContext> = async (
-	c,
-	next,
-) => {
-	const authHeader = c.req.header("Authorization");
+export const authenticateOptional: MiddlewareHandler<AppContext> = async (c, next) => {
+	// 1. Ambil dari cookie
+	const token = getCookie(c, "token");
 
-	if (authHeader?.startsWith("Bearer ")) {
-		const token = authHeader.slice(7);
+	if (token) {
 		const { JWT_SECRET } = c.var.env;
-
 		try {
 			const secret = new TextEncoder().encode(JWT_SECRET);
 			const { payload } = await jose.jwtVerify<JwtPayload>(token, secret);

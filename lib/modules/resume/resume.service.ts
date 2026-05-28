@@ -20,11 +20,22 @@ export class ResumeService extends BaseService {
 		return ResumeService.instance;
 	}
 
+	public async getResumeByUserId(userId: string) {
+		const { data, error } = await this.db
+			.schema("portfolio")
+			.from("vw_user_resume")
+			.select("*")
+			.eq("user_id", userId)
+			.limit(1)
+			.single();
+		return this.unwrap(data, error);
+	}
+
 	// --- Skills ---
 	public async upsertSkill(
 		payload: z.infer<typeof UpsertSkillSchema>,
 	): Promise<SkillObject> {
-		const { data, error } = await this.db.rpc("upsert_skill", {
+		const { data, error } = await this.db.schema("portfolio").rpc("upsert_skill", {
 			p_id: payload.id ?? null,
 			p_user_id: payload.user_id,
 			p_name: payload.name,
@@ -35,7 +46,7 @@ export class ResumeService extends BaseService {
 	}
 
 	public async deleteSkill(id: string): Promise<void> {
-		const { error } = await this.db.rpc("delete_skill", { p_id: id });
+		const { error } = await this.db.schema("portfolio").rpc("delete_skill", { p_id: id });
 		if (error) this.unwrap(null, error);
 	}
 
@@ -43,7 +54,7 @@ export class ResumeService extends BaseService {
 	public async upsertCertificate(
 		payload: z.infer<typeof UpsertCertificateSchema>,
 	): Promise<CertificateObject> {
-		const { data, error } = await this.db.rpc("upsert_certificate", {
+		const { data, error } = await this.db.schema("portfolio").rpc("upsert_certificate", {
 			p_id: payload.id ?? null,
 			p_user_id: payload.user_id,
 			p_name: payload.name,
@@ -54,7 +65,7 @@ export class ResumeService extends BaseService {
 	}
 
 	public async deleteCertificate(id: string): Promise<void> {
-		const { error } = await this.db.rpc("delete_certificate", { p_id: id });
+		const { error } = await this.db.schema("portfolio").rpc("delete_certificate", { p_id: id });
 		if (error) this.unwrap(null, error);
 	}
 }
