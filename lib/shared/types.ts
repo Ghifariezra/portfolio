@@ -340,6 +340,7 @@ export interface HomeHero {
 export interface HomeContentResponse {
 	hero: HomeHero | null;
 	skills: HomeSkills;
+	certificates: CertificateObject[];
 	featured_projects: ProjectListItem[];
 	recent_blogs: BlogListItem[];
 }

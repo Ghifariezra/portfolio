@@ -2,7 +2,8 @@ import { BaseService, type ServiceContext } from "@lib/core/service";
 import type {
     HomeContentResponse,
     ProjectListItem,
-    BlogListItem
+    BlogListItem,
+    CertificateObject
 } from "@lib/shared/types";
 
 export interface SkillItem {
@@ -25,7 +26,7 @@ export class PublicService extends BaseService {
     }
 
     public async getHomeContent(): Promise<HomeContentResponse> {
-        // 1. Ambil data gabungan Hero & Skills dari vw_home_content
+        // 1. Ambil data gabungan Hero, Skills, & Certificates dari vw_home_content
         // 2. Ambil data Proyek & Blog secara paralel
         const [userRes, projectsRes, blogsRes] = await Promise.all([
             this.db.schema("portfolio")
@@ -65,6 +66,9 @@ export class PublicService extends BaseService {
                 .map((s) => s.name),
         };
 
+        // 3. Ekstrak Certificates dari userData
+        const certificatesList = (userData.certificates as CertificateObject[]) || [];
+
         return {
             hero: {
                 image: userData.image,
@@ -76,6 +80,7 @@ export class PublicService extends BaseService {
                 linkedin: userData.linkedin,
             },
             skills,
+            certificates: certificatesList, // <-- Tambahkan ini ke return object
             featured_projects: projects || [],
             recent_blogs: blogs || []
         };
