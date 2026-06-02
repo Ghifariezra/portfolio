@@ -109,7 +109,6 @@ export class PublicController extends BaseController {
                 startDate,
                 endDate,
             );
-            console.log("Analytics Data:", analyticsData); // Debug log untuk melihat data yang diterima
 
             return ok(c, analyticsData);
         });
