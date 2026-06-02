@@ -62,7 +62,8 @@ export class BlogService extends BaseService {
 		const { data, error } = await this.db
 			.schema("portfolio")
 			.from("vw_blog_list")
-			.select("*");
+			.select("*")
+			.order("created_at", { ascending: false });
 
 		return this.unwrap<BlogListItem[]>(data, error);
 	}
@@ -73,6 +74,7 @@ export class BlogService extends BaseService {
 			.from("vw_blog_list")
 			.select("*")
 			.eq("id", id)
+			.order("created_at", { ascending: false })
 			.single();
 
 		return this.unwrap<BlogObject>(data, error);

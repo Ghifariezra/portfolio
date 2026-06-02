@@ -77,7 +77,8 @@ export class ProjectService extends BaseService {
 		const { data, error } = await this.db
 			.schema("portfolio")
 			.from("vw_project_list")
-			.select("*");
+			.select("*")
+			.order("created_at", { ascending: false });
 
 		return this.unwrap<ProjectListItem[]>(data, error);
 	}
@@ -88,6 +89,7 @@ export class ProjectService extends BaseService {
 			.from("vw_project_list")
 			.select("*")
 			.eq("id", id)
+			.order("created_at", { ascending: false })
 			.single();
 
 		return this.unwrap<ProjectListItem>(data, error);
