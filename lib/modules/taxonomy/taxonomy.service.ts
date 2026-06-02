@@ -35,17 +35,21 @@ export class TaxonomyService extends BaseService {
 	}
 
 	public async upsertTag(payload: UpsertTagPayload): Promise<TagObject> {
-		const { data, error } = await this.db.schema("portfolio").rpc("upsert_tag", {
-			p_id: payload.id ?? null,
-			p_name: payload.name,
-			p_slug: payload.slug,
-		});
+		const { data, error } = await this.db
+			.schema("portfolio")
+			.rpc("upsert_tag", {
+				p_id: payload.id ?? null,
+				p_name: payload.name,
+				p_slug: payload.slug,
+			});
 
 		return this.unwrap<TagObject>(data, error);
 	}
 
 	public async deleteTag(id: string): Promise<void> {
-		const { error } = await this.db.schema("portfolio").rpc("delete_tag", { p_id: id });
+		const { error } = await this.db
+			.schema("portfolio")
+			.rpc("delete_tag", { p_id: id });
 		if (error) this.unwrap(null, error);
 	}
 
@@ -63,17 +67,21 @@ export class TaxonomyService extends BaseService {
 	public async upsertCategory(
 		payload: UpsertCategoryPayload,
 	): Promise<CategoryObject> {
-		const { data, error } = await this.db.schema("portfolio").rpc("upsert_category", {
-			p_id: payload.id ?? null,
-			p_name: payload.name,
-			p_slug: payload.slug,
-		});
+		const { data, error } = await this.db
+			.schema("portfolio")
+			.rpc("upsert_category", {
+				p_id: payload.id ?? null,
+				p_name: payload.name,
+				p_slug: payload.slug,
+			});
 
 		return this.unwrap<CategoryObject>(data, error);
 	}
 
 	public async deleteCategory(id: string): Promise<void> {
-		const { error } = await this.db.schema("portfolio").rpc("delete_category", { p_id: id });
+		const { error } = await this.db
+			.schema("portfolio")
+			.rpc("delete_category", { p_id: id });
 		if (error) this.unwrap(null, error);
 	}
 }

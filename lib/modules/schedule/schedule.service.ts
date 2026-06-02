@@ -25,13 +25,15 @@ export class ScheduleService extends BaseService {
 	public async upsertSchedule(
 		payload: UpsertSchedulePayload,
 	): Promise<ScheduleObject> {
-		const { data, error } = await this.db.schema("portfolio").rpc("upsert_schedule", {
-			p_publish_status: payload.publish_status,
-			p_blog_id: payload.blog_id ?? null,
-			p_project_id: payload.project_id ?? null,
-			p_publish_date: payload.publish_date ?? null,
-			p_scheduled_at: payload.scheduled_at ?? null,
-		});
+		const { data, error } = await this.db
+			.schema("portfolio")
+			.rpc("upsert_schedule", {
+				p_publish_status: payload.publish_status,
+				p_blog_id: payload.blog_id ?? null,
+				p_project_id: payload.project_id ?? null,
+				p_publish_date: payload.publish_date ?? null,
+				p_scheduled_at: payload.scheduled_at ?? null,
+			});
 
 		return this.unwrap<ScheduleObject>(data, error);
 	}

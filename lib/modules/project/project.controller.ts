@@ -1,6 +1,6 @@
 import type { AppContext } from "@lib/core/context";
 import { BaseController } from "@lib/core/controller";
-import { noContent, ok, badRequest } from "@lib/core/response";
+import { badRequest, noContent, ok } from "@lib/core/response";
 import {
 	AssignCollaboratorsSchema,
 	AssignTagsSchema,
@@ -55,7 +55,6 @@ export class ProjectController extends BaseController {
 			return noContent(c);
 		});
 
-
 	public getProjects = (c: Context<AppContext>) =>
 		this.handle(c, async () => {
 			const service = ProjectService.getInstance({
@@ -87,7 +86,9 @@ export class ProjectController extends BaseController {
 			const safeProject = { ...project };
 
 			if (safeProject.content) {
-				safeProject.content = decompressContent(safeProject.content) as string | null;
+				safeProject.content = decompressContent(safeProject.content) as
+					| string
+					| null;
 			}
 
 			return ok(c, safeProject);
@@ -120,7 +121,9 @@ export class ProjectController extends BaseController {
 			const safeProject = { ...project };
 
 			if (safeProject.content) {
-				safeProject.content = decompressContent(safeProject.content) as string | null;
+				safeProject.content = decompressContent(safeProject.content) as
+					| string
+					| null;
 			}
 
 			return ok(c, safeProject);

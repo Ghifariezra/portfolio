@@ -1,7 +1,7 @@
 import type { AppContext } from "@lib/core/context";
+import { cachedStatic } from "@lib/middleware/cached";
 import { createFactory } from "hono/factory";
 import { ResumeController } from "./resume.controller";
-import { cachedStatic } from "@lib/middleware/cached";
 
 const factory = createFactory<AppContext>();
 export const resumeRoutes = factory.createApp();

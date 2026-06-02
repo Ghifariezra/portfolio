@@ -5,15 +5,15 @@ import type { Context } from "hono";
 import { AnalyticsService } from "./analytics.service";
 
 export class AnalyticsController extends BaseController {
-    public getOverview = (c: Context<AppContext>) =>
-        this.handle(c, async () => {
-            const service = AnalyticsService.getInstance({
-                db: c.get("db"),
-                env: c.get("env"),
-            });
+	public getOverview = (c: Context<AppContext>) =>
+		this.handle(c, async () => {
+			const service = AnalyticsService.getInstance({
+				db: c.get("db"),
+				env: c.get("env"),
+			});
 
-            const data = await service.getOverviewAnalytics();
+			const data = await service.getOverviewAnalytics();
 
-            return ok(c, data);
-        });
+			return ok(c, data);
+		});
 }

@@ -219,7 +219,6 @@ export interface CategoryObject {
 	slug: string;
 }
 
-
 export interface ProjectListItem {
 	id: string;
 	title: string;
@@ -280,7 +279,6 @@ export interface BlogListItem {
 	tags: TagObject[];
 }
 
-
 export interface PublishStatusSummary {
 	draft: number;
 	scheduled: number;
@@ -308,7 +306,7 @@ export interface DashboardAnalytics {
 
 export interface RecentActivity {
 	activity_id: string;
-	type: 'batch_job' | 'schedule' | 'message' | 'draft';
+	type: "batch_job" | "schedule" | "message" | "draft";
 	status: string;
 	title: string;
 	description: string;
@@ -319,7 +317,6 @@ export interface AnalyticsOverviewResponse {
 	metrics: DashboardAnalytics;
 	recentActivities: RecentActivity[];
 }
-
 
 export interface HomeSkills {
 	languages: string[];

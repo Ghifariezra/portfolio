@@ -1,11 +1,11 @@
 import type { AppContext } from "@lib/core/context";
 import { BaseController } from "@lib/core/controller";
 import { noContent, ok } from "@lib/core/response";
+import { signToken } from "@lib/middleware/auth";
 import { LoginSchema, UpsertUserSchema } from "@lib/shared/schemas";
 import { validateBody } from "@lib/utils/validate";
 import type { Context } from "hono";
 import { UserService } from "./user.service";
-import { signToken } from "@lib/middleware/auth";
 
 export class UserController extends BaseController {
 	public me = (c: Context<AppContext>) =>
@@ -21,8 +21,8 @@ export class UserController extends BaseController {
 			const sameSite = isProd ? "Strict" : "Lax";
 
 			c.header(
-				'Set-Cookie',
-				`token=; HttpOnly; ${secureFlag} SameSite=${sameSite}; Path=/; Max-Age=0`
+				"Set-Cookie",
+				`token=; HttpOnly; ${secureFlag} SameSite=${sameSite}; Path=/; Max-Age=0`,
 			);
 
 			return noContent(c);
@@ -42,7 +42,7 @@ export class UserController extends BaseController {
 			const token = await signToken(
 				{ sub: user.id, role: user.role },
 				c.get("env").JWT_SECRET,
-				"3d"
+				"3d",
 			);
 
 			// Tentukan flag Secure dan SameSite berdasarkan environment
@@ -51,8 +51,8 @@ export class UserController extends BaseController {
 			const sameSite = isProd ? "Strict" : "Lax";
 
 			c.header(
-				'Set-Cookie',
-				`token=${token}; HttpOnly; ${secureFlag} SameSite=${sameSite}; Path=/; Max-Age=259200`
+				"Set-Cookie",
+				`token=${token}; HttpOnly; ${secureFlag} SameSite=${sameSite}; Path=/; Max-Age=259200`,
 			);
 
 			return ok(c, { user, token });

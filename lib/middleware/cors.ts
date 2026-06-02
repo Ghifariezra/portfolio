@@ -15,8 +15,10 @@ export const corsMiddleware: MiddlewareHandler<AppContext> = async (
 	next,
 ) => {
 	const rawOrigins = c.var.env.ALLOWED_ORIGINS;
-	
-	const originsString = Array.isArray(rawOrigins) ? rawOrigins.join(',') : rawOrigins;
+
+	const originsString = Array.isArray(rawOrigins)
+		? rawOrigins.join(",")
+		: rawOrigins;
 	const origins = originsString.split(",").map((o: string) => o.trim());
 
 	const handler = cors({

@@ -24,10 +24,12 @@ export class UserService extends BaseService {
 	 * Login/Authenticate returning UserObject
 	 */
 	public async login(payload: LoginPayload): Promise<UserObject> {
-		const { data, error } = await this.db.schema("portfolio").rpc("login_user", {
-			p_email: payload.email,
-			p_password: payload.password,
-		});
+		const { data, error } = await this.db
+			.schema("portfolio")
+			.rpc("login_user", {
+				p_email: payload.email,
+				p_password: payload.password,
+			});
 
 		return this.unwrap<UserObject>(data[0], error);
 	}
@@ -36,17 +38,19 @@ export class UserService extends BaseService {
 	 * Upsert user profile
 	 */
 	public async upsertUser(payload: UpsertUserPayload): Promise<UserObject> {
-		const { data, error } = await this.db.schema("portfolio").rpc("upsert_user", {
-			p_username: payload.username,
-			p_email: payload.email,
-			p_role: payload.role,
-			p_about_me: payload.about_me ?? null,
-			p_fullname: payload.fullname ?? null,
-			p_image: payload.image ?? null,
-			p_cv_url: payload.cv_url ?? null,
-			p_linkedin: payload.linkedin ?? null,
-			p_github: payload.github ?? null,
-		});
+		const { data, error } = await this.db
+			.schema("portfolio")
+			.rpc("upsert_user", {
+				p_username: payload.username,
+				p_email: payload.email,
+				p_role: payload.role,
+				p_about_me: payload.about_me ?? null,
+				p_fullname: payload.fullname ?? null,
+				p_image: payload.image ?? null,
+				p_cv_url: payload.cv_url ?? null,
+				p_linkedin: payload.linkedin ?? null,
+				p_github: payload.github ?? null,
+			});
 
 		return this.unwrap<UserObject>(data[0], error);
 	}

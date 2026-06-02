@@ -1,7 +1,7 @@
 import type { AppContext } from "@lib/core/context";
+import { cachedDetail, cachedList } from "@lib/middleware/cached";
 import { createFactory } from "hono/factory";
 import { BlogController } from "./blog.controller";
-import { cachedList, cachedDetail } from "@lib/middleware/cached";
 
 const factory = createFactory<AppContext>();
 export const blogRoutes = factory.createApp();

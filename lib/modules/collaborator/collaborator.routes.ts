@@ -1,7 +1,7 @@
 import type { AppContext } from "@lib/core/context";
+import { cachedList } from "@lib/middleware/cached";
 import { createFactory } from "hono/factory";
 import { CollaboratorController } from "./collaborator.controller";
-import { cachedList } from "@lib/middleware/cached";
 
 const factory = createFactory<AppContext>();
 export const collaboratorRoutes = factory.createApp();

@@ -30,7 +30,10 @@ export class MessageController extends BaseController {
 					.single();
 
 				if (error || !adminUser) {
-					return c.json({ success: false, error: "System error: Admin user not found." }, 500);
+					return c.json(
+						{ success: false, error: "System error: Admin user not found." },
+						500,
+					);
 				}
 
 				body.data.user_id = adminUser.id;

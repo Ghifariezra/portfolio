@@ -36,23 +36,27 @@ export class CollaboratorService extends BaseService {
 			.schema("portfolio")
 			.from("vw_collaborator_details")
 			.select("*");
-			
+
 		return this.unwrap<VWCollaboratorDetails[]>(data, error);
 	}
 
 	public async upsertCollaborator(
 		payload: z.infer<typeof UpsertCollaboratorSchema>,
 	): Promise<CollaboratorObject> {
-		const { data, error } = await this.db.schema("portfolio").rpc("upsert_collaborator", {
-			p_id: payload.id ?? null,
-			p_name: payload.name,
-			p_role: payload.role ?? null,
-		});
+		const { data, error } = await this.db
+			.schema("portfolio")
+			.rpc("upsert_collaborator", {
+				p_id: payload.id ?? null,
+				p_name: payload.name,
+				p_role: payload.role ?? null,
+			});
 		return this.unwrap<CollaboratorObject>(data, error);
 	}
 
 	public async deleteCollaborator(id: string): Promise<void> {
-		const { error } = await this.db.schema("portfolio").rpc("delete_collaborator", { p_id: id });
+		const { error } = await this.db
+			.schema("portfolio")
+			.rpc("delete_collaborator", { p_id: id });
 		if (error) this.unwrap(null, error);
 	}
 
@@ -60,19 +64,23 @@ export class CollaboratorService extends BaseService {
 	public async upsertCollaboratorLink(
 		payload: z.infer<typeof UpsertCollaboratorLinkSchema>,
 	): Promise<CollaboratorLinkObject> {
-		const { data, error } = await this.db.schema("portfolio").rpc("upsert_collaborator_link", {
-			p_id: payload.id ?? null,
-			p_collaborator_id: payload.collaborator_id,
-			p_platform: payload.platform,
-			p_url: payload.url,
-		});
+		const { data, error } = await this.db
+			.schema("portfolio")
+			.rpc("upsert_collaborator_link", {
+				p_id: payload.id ?? null,
+				p_collaborator_id: payload.collaborator_id,
+				p_platform: payload.platform,
+				p_url: payload.url,
+			});
 		return this.unwrap<CollaboratorLinkObject>(data, error);
 	}
 
 	public async deleteCollaboratorLink(id: string): Promise<void> {
-		const { error } = await this.db.schema("portfolio").rpc("delete_collaborator_link", {
-			p_id: id,
-		});
+		const { error } = await this.db
+			.schema("portfolio")
+			.rpc("delete_collaborator_link", {
+				p_id: id,
+			});
 		if (error) this.unwrap(null, error);
 	}
 }

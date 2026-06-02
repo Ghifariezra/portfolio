@@ -18,6 +18,13 @@ const envSchema = z.object({
 		.string()
 		.optional()
 		.transform((val) => (val ? val.split(",").map((s) => s.trim()) : ["*"])),
+
+	// Microsoft OAuth / Analytics
+	TENANT_ID: z.string().min(1, "TENANT_ID is required"),
+	GRANT_TYPE: z.string().min(1, "GRANT_TYPE is required"),
+	CLIENT_ID: z.string().min(1, "CLIENT_ID is required"),
+	CLIENT_SECRET: z.string().min(1, "CLIENT_SECRET is required"),
+	RESOURCE: z.string().min(1, "RESOURCE is required"),
 });
 
 export type Env = z.infer<typeof envSchema>;

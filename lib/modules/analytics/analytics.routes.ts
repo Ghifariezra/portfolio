@@ -1,7 +1,7 @@
 import type { AppContext } from "@lib/core/context";
+import { cachedShort } from "@lib/middleware/cached";
 import { createFactory } from "hono/factory";
 import { AnalyticsController } from "./analytics.controller";
-import { cachedShort } from "@lib/middleware/cached";
 
 const factory = createFactory<AppContext>();
 export const analyticsRoutes = factory.createApp();

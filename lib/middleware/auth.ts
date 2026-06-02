@@ -51,7 +51,10 @@ export const authenticate: MiddlewareHandler<AppContext> = async (c, next) => {
  * Same as `authenticate` but does NOT block — useful for optional auth routes.
  * Sets `c.var.userId` if a valid token is present, otherwise leaves it null.
  */
-export const authenticateOptional: MiddlewareHandler<AppContext> = async (c, next) => {
+export const authenticateOptional: MiddlewareHandler<AppContext> = async (
+	c,
+	next,
+) => {
 	// 1. Ambil dari cookie
 	const token = getCookie(c, "token");
 
@@ -69,28 +72,27 @@ export const authenticateOptional: MiddlewareHandler<AppContext> = async (c, nex
 	await next();
 };
 
-
 /**
  * Helper to generate (sign) a new JWT token.
- * 
+ *
  * @param payload - Data to be embedded in the token (e.g., sub/userId, role)
  * @param secretKey - The JWT_SECRET from environment variables
  * @param expiresIn - Expiration time (e.g., "7d", "2h", "15m"). Defaults to "7d"
- * 
+ *
  * @example
  * const token = await signToken({ sub: user.id, role: user.role }, c.var.env.JWT_SECRET);
  */
 export const signToken = async (
 	payload: Omit<JwtPayload, "exp">, // Ambil tipe dari JwtPayload, abaikan 'exp' karena di-set otomatis
 	secretKey: string,
-	expiresIn: string | number = "7d"
+	expiresIn: string | number = "7d",
 ): Promise<string> => {
 	const secret = new TextEncoder().encode(secretKey);
 
 	return await new jose.SignJWT(payload)
-		.setProtectedHeader({ 
+		.setProtectedHeader({
 			alg: "HS256",
-		 })
+		})
 		.setIssuedAt()
 		.setExpirationTime(expiresIn)
 		.sign(secret);

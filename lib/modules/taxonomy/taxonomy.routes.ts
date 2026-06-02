@@ -1,7 +1,7 @@
 import type { AppContext } from "@lib/core/context";
+import { cachedList } from "@lib/middleware/cached";
 import { createFactory } from "hono/factory";
 import { TaxonomyController } from "./taxonomy.controller";
-import { cachedList } from "@lib/middleware/cached";
 
 const factory = createFactory<AppContext>();
 export const taxonomyRoutes = factory.createApp();

@@ -82,19 +82,21 @@ export class BlogService extends BaseService {
 	 * Upsert a blog (Create or Update)
 	 */
 	public async upsertBlog(payload: UpsertBlogPayload): Promise<BlogObject> {
-		const { data, error } = await this.db.schema("portfolio").rpc("upsert_blog", {
-			p_id: payload.id ?? null,
-			p_user_id: payload.user_id,
-			p_title: payload.title,
-			p_slug: payload.slug,
-			p_description: payload.description ?? null,
-			p_content: payload.content ?? null,
-			p_image: payload.image ?? null,
-			p_type_language: payload.type_language ?? null,
-			p_progress: payload.progress,
-			p_embed_url: payload.embed_url ?? null,
-			p_embed_type: payload.embed_type ?? null,
-		});
+		const { data, error } = await this.db
+			.schema("portfolio")
+			.rpc("upsert_blog", {
+				p_id: payload.id ?? null,
+				p_user_id: payload.user_id,
+				p_title: payload.title,
+				p_slug: payload.slug,
+				p_description: payload.description ?? null,
+				p_content: payload.content ?? null,
+				p_image: payload.image ?? null,
+				p_type_language: payload.type_language ?? null,
+				p_progress: payload.progress,
+				p_embed_url: payload.embed_url ?? null,
+				p_embed_type: payload.embed_type ?? null,
+			});
 
 		return this.unwrap<BlogObject>(data, error);
 	}
@@ -116,10 +118,12 @@ export class BlogService extends BaseService {
 	 * Assign Tags to Blog
 	 */
 	public async assignTags(blogId: string, tagIds: string[]): Promise<void> {
-		const { error } = await this.db.schema("portfolio").rpc("assign_blog_tags", {
-			p_blog_id: blogId,
-			p_tag_ids: tagIds,
-		});
+		const { error } = await this.db
+			.schema("portfolio")
+			.rpc("assign_blog_tags", {
+				p_blog_id: blogId,
+				p_tag_ids: tagIds,
+			});
 
 		if (error) {
 			this.unwrap(null, error);

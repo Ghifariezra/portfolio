@@ -21,7 +21,7 @@ export class ProjectService extends BaseService {
 
 	public async uploadImage(file: File): Promise<string> {
 		// Ambil ekstensi asli file
-		const fileExt = file.name.split('.').pop();
+		const fileExt = file.name.split(".").pop();
 		// Buat nama file unik agar tidak bentrok
 		const fileName = `${crypto.randomUUID()}.${fileExt}`;
 		const filePath = `projects/${fileName}`;
@@ -99,20 +99,22 @@ export class ProjectService extends BaseService {
 	public async upsertProject(
 		payload: UpsertProjectPayload,
 	): Promise<ProjectObject> {
-		const { data, error } = await this.db.schema("portfolio").rpc("upsert_project", {
-			p_id: payload.id ?? null,
-			p_user_id: payload.user_id,
-			p_title: payload.title,
-			p_slug: payload.slug,
-			p_category_id: payload.category_id ?? null,
-			p_description: payload.description ?? null,
-			p_content: payload.content ?? null,
-			p_image: payload.image ?? null,
-			p_status: payload.status,
-			p_progress: payload.progress,
-			p_embed_url: payload.embed_url ?? null,
-			p_embed_type: payload.embed_type ?? null,
-		});
+		const { data, error } = await this.db
+			.schema("portfolio")
+			.rpc("upsert_project", {
+				p_id: payload.id ?? null,
+				p_user_id: payload.user_id,
+				p_title: payload.title,
+				p_slug: payload.slug,
+				p_category_id: payload.category_id ?? null,
+				p_description: payload.description ?? null,
+				p_content: payload.content ?? null,
+				p_image: payload.image ?? null,
+				p_status: payload.status,
+				p_progress: payload.progress,
+				p_embed_url: payload.embed_url ?? null,
+				p_embed_type: payload.embed_type ?? null,
+			});
 
 		return this.unwrap<ProjectObject>(data, error);
 	}
@@ -134,10 +136,12 @@ export class ProjectService extends BaseService {
 	 * Assign Tags to Project
 	 */
 	public async assignTags(projectId: string, tagIds: string[]): Promise<void> {
-		const { error } = await this.db.schema("portfolio").rpc("assign_project_tags", {
-			p_project_id: projectId,
-			p_tag_ids: tagIds,
-		});
+		const { error } = await this.db
+			.schema("portfolio")
+			.rpc("assign_project_tags", {
+				p_project_id: projectId,
+				p_tag_ids: tagIds,
+			});
 
 		if (error) {
 			this.unwrap(null, error);
@@ -151,10 +155,12 @@ export class ProjectService extends BaseService {
 		projectId: string,
 		collaboratorIds: string[],
 	): Promise<void> {
-		const { error } = await this.db.schema("portfolio").rpc("assign_project_collaborators", {
-			p_project_id: projectId,
-			p_collaborator_ids: collaboratorIds,
-		});
+		const { error } = await this.db
+			.schema("portfolio")
+			.rpc("assign_project_collaborators", {
+				p_project_id: projectId,
+				p_collaborator_ids: collaboratorIds,
+			});
 
 		if (error) {
 			this.unwrap(null, error);

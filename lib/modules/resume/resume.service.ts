@@ -35,18 +35,22 @@ export class ResumeService extends BaseService {
 	public async upsertSkill(
 		payload: z.infer<typeof UpsertSkillSchema>,
 	): Promise<SkillObject> {
-		const { data, error } = await this.db.schema("portfolio").rpc("upsert_skill", {
-			p_id: payload.id ?? null,
-			p_user_id: payload.user_id,
-			p_name: payload.name,
-			p_type_skill: payload.type_skill,
-			p_image: payload.image ?? null,
-		});
+		const { data, error } = await this.db
+			.schema("portfolio")
+			.rpc("upsert_skill", {
+				p_id: payload.id ?? null,
+				p_user_id: payload.user_id,
+				p_name: payload.name,
+				p_type_skill: payload.type_skill,
+				p_image: payload.image ?? null,
+			});
 		return this.unwrap<SkillObject>(data, error);
 	}
 
 	public async deleteSkill(id: string): Promise<void> {
-		const { error } = await this.db.schema("portfolio").rpc("delete_skill", { p_id: id });
+		const { error } = await this.db
+			.schema("portfolio")
+			.rpc("delete_skill", { p_id: id });
 		if (error) this.unwrap(null, error);
 	}
 
@@ -54,18 +58,22 @@ export class ResumeService extends BaseService {
 	public async upsertCertificate(
 		payload: z.infer<typeof UpsertCertificateSchema>,
 	): Promise<CertificateObject> {
-		const { data, error } = await this.db.schema("portfolio").rpc("upsert_certificate", {
-			p_id: payload.id ?? null,
-			p_user_id: payload.user_id,
-			p_name: payload.name,
-			p_type_certified: payload.type_certified,
-			p_image: payload.image ?? null,
-		});
+		const { data, error } = await this.db
+			.schema("portfolio")
+			.rpc("upsert_certificate", {
+				p_id: payload.id ?? null,
+				p_user_id: payload.user_id,
+				p_name: payload.name,
+				p_type_certified: payload.type_certified,
+				p_image: payload.image ?? null,
+			});
 		return this.unwrap<CertificateObject>(data, error);
 	}
 
 	public async deleteCertificate(id: string): Promise<void> {
-		const { error } = await this.db.schema("portfolio").rpc("delete_certificate", { p_id: id });
+		const { error } = await this.db
+			.schema("portfolio")
+			.rpc("delete_certificate", { p_id: id });
 		if (error) this.unwrap(null, error);
 	}
 }
