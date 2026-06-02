@@ -81,33 +81,36 @@ export class PublicController extends BaseController {
 			return ok(c, safeBlog);
 		});
 
-	public getAnalytics = (c: Context<AppContext>) =>
-		this.handle(c, async () => {
-			const env = c.get("env");
-			const service = PublicService.getInstance({ db: c.get("db"), env });
+    public getAnalytics = (c: Context<AppContext>) =>
+        this.handle(c, async () => {
+            const env = c.get("env");
+            const service = PublicService.getInstance({ db: c.get("db"), env });
 
-			// Gunakan App ID DanaKu sebagai default
-			const appId = c.req.query("applicationId") || "9P0VXDK9ZVP0";
+            // Gunakan App ID DanaKu sebagai default
+            const appId = c.req.query("applicationId") || "9P0VXDK9ZVP0";
 
-			// Default fallback: 30 hari terakhir hingga hari ini
-			const today = new Date();
-			const thirtyDaysAgo = new Date(
-				today.getTime() - 30 * 24 * 60 * 60 * 1000,
-			);
+            // -------------------------------------------------------------
+            // TRIK LIFETIME DATA: Tarik data dari 5 tahun yang lalu 
+            // -------------------------------------------------------------
+            const today = new Date();
+            const pastDate = new Date();
+            pastDate.setFullYear(today.getFullYear() - 5); // Mundur 5 tahun
 
-			const defaultEndDate = today.toISOString().split("T")[0];
-			const defaultStartDate = thirtyDaysAgo.toISOString().split("T")[0];
+            const defaultEndDate = today.toISOString().split("T")[0];
+            const defaultStartDate = pastDate.toISOString().split("T")[0];
 
-			const startDate = c.req.query("startDate") || defaultStartDate;
-			const endDate = c.req.query("endDate") || defaultEndDate;
+            // Jika Frontend tidak mengirimkan parameter tanggal, gunakan Lifetime
+            const startDate = c.req.query("startDate") || defaultStartDate;
+            const endDate = c.req.query("endDate") || defaultEndDate;
 
-			const analyticsData = await service.getAppAnalytics(
-				env,
-				appId,
-				startDate,
-				endDate,
-			);
+            const analyticsData = await service.getAppAnalytics(
+                env,
+                appId,
+                startDate,
+                endDate,
+            );
+            console.log("Analytics Data:", analyticsData); // Debug log untuk melihat data yang diterima
 
-			return ok(c, analyticsData);
-		});
+            return ok(c, analyticsData);
+        });
 }
