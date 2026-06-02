@@ -341,3 +341,36 @@ export interface HomeContentResponse {
 	featured_projects: ProjectListItem[];
 	recent_blogs: BlogListItem[];
 }
+
+
+// ─── Database Objects ────────────────────────────────────────────────────────
+
+export interface AppObject {
+	id: UUID;
+	user_id: UUID;
+	title: string;
+	description: string | null;
+	image: string | null;
+	status: string;
+	microsoft_store_id: string | null;
+	store_url: string | null;
+	created_at: string;
+	updated_at: string;
+}
+
+// ─── View Objects (List Items) ───────────────────────────────────────────────
+
+export interface AppListItem {
+	id: UUID;
+	name: string; // Alias dari title di vw_app_list
+	description: string | null;
+	image: string | null;
+	status: string;
+	microsoft_store_id: string | null;
+	url_store: string | null; // Alias dari store_url di vw_app_list
+	created_at: string;
+	updated_at: string;
+
+	// JSON Aggregation format string[]
+	tags: string[];
+}

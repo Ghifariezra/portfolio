@@ -22,7 +22,6 @@ export interface OAuthTokenResponse {
     access_token: string;
 }
 
-// --- INTERFACE UNTUK RAW MICROSOFT RESPONSES ---
 export interface RawAppAcquisitionItem {
     applicationId: string;
     date?: string;
@@ -46,13 +45,12 @@ export interface GeoSpreadItem {
     installCount: number;
 }
 
-export interface AnalyticsDataResponse {
-    TotalInstalls: number;
-    DataFreshnessTimestamp: string;
-    Timeline: AppInstallItem[];
-    GeographicalSpread: GeoSpreadItem[];
+// Tambahan Interface untuk hasil olahan
+export interface TopRegionItem {
+    market: string;
+    installCount: number;
+    percentage: string;
 }
-// ---------------------------------------------
 
 let cachedMsToken: string | null = null;
 let msTokenExpiryTime: number = 0;
@@ -237,58 +235,94 @@ export class PublicService extends BaseService {
         }
     }
 
-    public async getAppAnalytics(
-        env: Env,
-        appId: string,
-        startDate: string,
-        endDate: string,
-    ): Promise<AnalyticsDataResponse> {
-        const token = await this.getMicrosoftAccessToken(env);
-        const baseParams = { applicationId: appId, startDate, endDate };
+    // --- FUNGSI BARU KHUSUS UNTUK MEMPROSES MS STORE ANALYTICS ---
+    private async processMsAnalytics(token: string, msStoreId: string, startDate: string, endDate: string) {
+        const baseParams = { applicationId: msStoreId, startDate, endDate };
 
         const [rawTimeline, rawGeo] = await Promise.all([
             this.fetchMsApi("appacquisitions", token, baseParams) as Promise<MicrosoftStoreAnalyticsResponse | null>,
             this.fetchMsApi("appacquisitions", token, { ...baseParams, groupby: "market" }) as Promise<MicrosoftStoreAnalyticsResponse | null>,
         ]);
 
-        let timelineValues: AppInstallItem[] = [];
         let totalInstalls = 0;
-
         if (rawTimeline && Array.isArray(rawTimeline.Value)) {
-            timelineValues = rawTimeline.Value.map((item) => ({
-                date: item.date || "",
-                installCount: item.acquisitionQuantity || 0,
-            }));
-            totalInstalls = timelineValues.reduce((sum, item) => sum + item.installCount, 0);
+            totalInstalls = rawTimeline.Value.reduce((sum, item) => sum + (item.acquisitionQuantity || 0), 0);
         }
 
         const regionNames = new Intl.DisplayNames(["en"], { type: "region" });
-        let geoValues: GeoSpreadItem[] = [];
+        const geoMap = new Map<string, number>();
 
         if (rawGeo && Array.isArray(rawGeo.Value)) {
-            geoValues = rawGeo.Value.map((item) => {
+            rawGeo.Value.forEach((item) => {
                 let countryName = item.market || "Unknown";
                 if (countryName !== "Unknown") {
                     try {
                         countryName = regionNames.of(countryName) || countryName;
-                    } catch (_e) {
-                        // Abaikan error jika ISO code tidak dikenali
-                    }
+                    } catch (_e) { }
                 }
-                return {
-                    market: countryName,
-                    installCount: item.acquisitionQuantity || 0,
-                };
+                const currentTotal = geoMap.get(countryName) || 0;
+                geoMap.set(countryName, currentTotal + (item.acquisitionQuantity || 0));
             });
-
-            geoValues.sort((a, b) => b.installCount - a.installCount);
         }
+
+        const topRegions = Array.from(geoMap.entries())
+            .map(([market, installCount]) => ({
+                market,
+                installCount,
+                percentage: totalInstalls > 0 ? ((installCount / totalInstalls) * 100).toFixed(0) : "0"
+            }))
+            .sort((a, b) => b.installCount - a.installCount);
 
         return {
             TotalInstalls: totalInstalls,
+            TopRegions: topRegions,
             DataFreshnessTimestamp: rawTimeline?.DataFreshnessTimestamp || new Date().toISOString(),
-            Timeline: timelineValues,
-            GeographicalSpread: geoValues,
         };
+    }
+
+    // --- FUNGSI UTAMA UNTUK MENGAMBIL APPS SEKALIGUS ANALYTICS NYA ---
+    public async getAppsWithAnalytics(env: Env) {
+        // 1. Tarik semua list app dari database
+        const { data, error } = await this.db
+            .schema("portfolio")
+            .from("vw_app_list")
+            .select("*")
+            .order("created_at", { ascending: false });
+
+        const apps = this.unwrap(data, error) || [];
+
+        // 2. Setup tanggal 5 tahun ke belakang untuk fetch MS Store
+        const today = new Date();
+        const pastDate = new Date();
+        pastDate.setFullYear(today.getFullYear() - 5);
+
+        const startDate = pastDate.toISOString().split("T")[0];
+        const endDate = today.toISOString().split("T")[0];
+
+        // 3. Tarik token MS (Cukup satu kali fetch untuk dipakai berkali-kali)
+        const token = await this.getMicrosoftAccessToken(env);
+
+        // 4. Looping & injeksi data Analytics ke dalam list Apps
+        const enhancedApps = await Promise.all(
+            apps.map(async (app) => {
+                // Jika belum published atau tidak ada store ID, kembalikan analytics null
+                if (app.status !== "published" || !app.microsoft_store_id) {
+                    return { ...app, analytics: null };
+                }
+
+                // Proses tarik data analytics
+                const analytics = await this.processMsAnalytics(
+                    token,
+                    app.microsoft_store_id,
+                    startDate,
+                    endDate
+                );
+
+                // Gabungkan data DB dengan data MS Store
+                return { ...app, analytics };
+            })
+        );
+
+        return enhancedApps;
     }
 }

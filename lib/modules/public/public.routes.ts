@@ -23,4 +23,4 @@ publicRoutes.get("/notes", cachedList(), controller.getNotes);
 publicRoutes.get("/notes/:slug", cachedDetail(), controller.getNoteBySlug);
 
 // --- APPS ANALYTICS (MICROSOFT STORE ANALYTICS) ---
-publicRoutes.get("/analytics", cachedList(), controller.getAnalytics);
+publicRoutes.get("/apps", cachedList(), controller.getApps);

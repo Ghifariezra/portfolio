@@ -180,3 +180,15 @@ export const UpsertBatchJobSchema = z.object({
 	error_message: z.string().nullable().optional(),
 	created_by: UUIDSchema.nullable().optional(),
 });
+
+// --- App Validations ---
+export const UpsertAppSchema = z.object({
+	id: UUIDSchema.nullable().optional(),
+	user_id: UUIDSchema,
+	title: z.string().min(1, "Title is required"),
+	description: z.string().nullable().optional(),
+	image: z.string().url("Invalid image URL").nullable().optional(),
+	status: z.string().default("coming_soon"), // 'published' | 'coming_soon'
+	microsoft_store_id: z.string().nullable().optional(),
+	store_url: z.string().url("Invalid store URL").nullable().optional(),
+});

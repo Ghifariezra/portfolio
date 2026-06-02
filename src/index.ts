@@ -4,6 +4,7 @@ import { authenticate } from "@lib/middleware/auth";
 import { bootstrap } from "@lib/middleware/bootstrap";
 import { corsMiddleware } from "@lib/middleware/cors";
 import { analyticsRoutes } from "@lib/modules/analytics/analytics.routes";
+import { appsRoutes } from "@lib/modules/apps/apps.routes";
 // import { cachedList, cachedDetail, cachedStatic } from "@lib/middleware/cached";
 
 import { batchJobRoutes } from "@lib/modules/batch_job/batch_job.routes";
@@ -66,6 +67,7 @@ api.route("/schedules", scheduleRoutes);
 api.route("/taxonomies", taxonomyRoutes);
 api.route("/locks", lockRoutes);
 api.route("/resume", resumeRoutes);
+api.route("/apps", appsRoutes);
 api.route("/collaborators", collaboratorRoutes);
 api.route("/messages", messageRoutes);
 api.route("/batch-jobs", batchJobRoutes);
