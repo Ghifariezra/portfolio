@@ -299,8 +299,15 @@ export class PublicService extends BaseService {
         const startDate = pastDate.toISOString().split("T")[0];
         const endDate = today.toISOString().split("T")[0];
 
-        // 3. Tarik token MS (Cukup satu kali fetch untuk dipakai berkali-kali)
-        const token = await this.getMicrosoftAccessToken(env);
+        let token = "";
+        try {
+            // 3. Tarik token MS (Bungkus dengan Try-Catch)
+            token = await this.getMicrosoftAccessToken(env);
+        } catch (authError) {
+            console.error("Microsoft Auth Error:", authError);
+            // Jika token gagal, tetap kembalikan apps tanpa menghentikan sistem (Graceful degradation)
+            return apps.map(app => ({ ...app, analytics: null }));
+        }
 
         // 4. Looping & injeksi data Analytics ke dalam list Apps
         const enhancedApps = await Promise.all(
@@ -310,16 +317,20 @@ export class PublicService extends BaseService {
                     return { ...app, analytics: null };
                 }
 
-                // Proses tarik data analytics
-                const analytics = await this.processMsAnalytics(
-                    token,
-                    app.microsoft_store_id,
-                    startDate,
-                    endDate
-                );
+                try {
+                    // Proses tarik data analytics
+                    const analytics = await this.processMsAnalytics(
+                        token,
+                        app.microsoft_store_id,
+                        startDate,
+                        endDate
+                    );
 
-                // Gabungkan data DB dengan data MS Store
-                return { ...app, analytics };
+                    return { ...app, analytics };
+                } catch (analyticsError) {
+                    console.error(`Gagal mengambil analytics untuk app ${app.name}:`, analyticsError);
+                    return { ...app, analytics: null };
+                }
             })
         );
 
