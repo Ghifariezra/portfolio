@@ -281,6 +281,7 @@ export class PublicService extends BaseService {
     }
 
     // --- FUNGSI UTAMA UNTUK MENGAMBIL APPS SEKALIGUS ANALYTICS NYA ---
+
     public async getAppsWithAnalytics(env: Env) {
         // 1. Tarik semua list app dari database
         const { data, error } = await this.db
@@ -290,24 +291,15 @@ export class PublicService extends BaseService {
             .order("created_at", { ascending: false });
 
         const apps = this.unwrap(data, error) || [];
-
         // 2. Setup tanggal 5 tahun ke belakang untuk fetch MS Store
         const today = new Date();
         const pastDate = new Date();
         pastDate.setFullYear(today.getFullYear() - 5);
-
         const startDate = pastDate.toISOString().split("T")[0];
         const endDate = today.toISOString().split("T")[0];
 
-        let token = "";
-        try {
-            // 3. Tarik token MS (Bungkus dengan Try-Catch)
-            token = await this.getMicrosoftAccessToken(env);
-        } catch (authError) {
-            console.error("Microsoft Auth Error:", authError);
-            // Jika token gagal, tetap kembalikan apps tanpa menghentikan sistem (Graceful degradation)
-            return apps.map(app => ({ ...app, analytics: null }));
-        }
+        // 3. Tarik token MS (Cukup satu kali fetch untuk dipakai berkali-kali)
+        const token = await this.getMicrosoftAccessToken(env);
 
         // 4. Looping & injeksi data Analytics ke dalam list Apps
         const enhancedApps = await Promise.all(
@@ -316,24 +308,19 @@ export class PublicService extends BaseService {
                 if (app.status !== "published" || !app.microsoft_store_id) {
                     return { ...app, analytics: null };
                 }
-
-                try {
-                    // Proses tarik data analytics
-                    const analytics = await this.processMsAnalytics(
-                        token,
-                        app.microsoft_store_id,
-                        startDate,
-                        endDate
-                    );
-
-                    return { ...app, analytics };
-                } catch (analyticsError) {
-                    console.error(`Gagal mengambil analytics untuk app ${app.name}:`, analyticsError);
-                    return { ...app, analytics: null };
-                }
+                // Proses tarik data analytics
+                const analytics = await this.processMsAnalytics(
+                    token,
+                    app.microsoft_store_id,
+                    startDate,
+                    endDate
+                );
+                // Gabungkan data DB dengan data MS Store
+                return { ...app, analytics };
             })
         );
-
         return enhancedApps;
+
     }
+
 }
