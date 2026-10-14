@@ -1,5 +1,10 @@
 import type { AppContext } from "@lib/core/context";
-import { cachedDetail, cachedList } from "@lib/middleware/cached";
+import {
+	cachedDetail,
+	cachedDetailNoQuery,
+	cachedList,
+	cachedStatic,
+} from "@lib/middleware/cached";
 import { createFactory } from "hono/factory";
 import { PublicController } from "./public.controller";
 
@@ -24,3 +29,20 @@ publicRoutes.get("/notes/:slug", cachedDetail(), controller.getNoteBySlug);
 
 // --- APPS ANALYTICS (MICROSOFT STORE ANALYTICS) ---
 publicRoutes.get("/apps", cachedList(), controller.getApps);
+
+// --- GITHUB ---
+publicRoutes.get(
+	"/github/contributions",
+	cachedDetailNoQuery(),
+	controller.getGithubContributions,
+);
+publicRoutes.get(
+	"/github/activity",
+	cachedList(),
+	controller.getGithubActivity,
+);
+publicRoutes.get(
+	"/github/profile",
+	cachedStatic(),
+	controller.getGithubProfile,
+);

@@ -342,7 +342,6 @@ export interface HomeContentResponse {
 	recent_blogs: BlogListItem[];
 }
 
-
 // ─── Database Objects ────────────────────────────────────────────────────────
 
 export interface AppObject {
@@ -374,3 +373,39 @@ export interface AppListItem {
 	// JSON Aggregation format string[]
 	tags: string[];
 }
+
+export type GithubContributionDay = {
+	date: string;
+	contributionCount: number;
+	color: string;
+	weekday: number;
+};
+
+export type GithubContributions = {
+	total: number;
+	commits: number;
+	pullRequests: number;
+	issues: number;
+	reviews: number;
+	privateContributions: number;
+	weeks: GithubContributionDay[][];
+};
+
+export type GithubActivityItem = {
+	id: string;
+	type: string;
+	repo: string;
+	createdAt: string;
+	action: string | null;
+	commits: number | null;
+	ref: string | null;
+};
+
+export type GithubProfile = {
+	login: string;
+	avatar: string;
+	url: string;
+	followers: number;
+	following: number;
+	publicRepos: number;
+};

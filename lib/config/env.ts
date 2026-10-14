@@ -25,6 +25,10 @@ const envSchema = z.object({
 	CLIENT_ID: z.string().min(1, "CLIENT_ID is required"),
 	CLIENT_SECRET: z.string().min(1, "CLIENT_SECRET is required"),
 	RESOURCE: z.string().min(1, "RESOURCE is required"),
+
+	// GitHub
+	GITHUB_TOKEN: z.string().min(1, "GITHUB_TOKEN is required"),
+	GITHUB_USERNAME: z.string().default("Ghifariezra"),
 });
 
 export type Env = z.infer<typeof envSchema>;

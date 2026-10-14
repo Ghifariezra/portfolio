@@ -39,6 +39,11 @@ function normalizedUrl(c: Context<AppContext>): string {
 	url.searchParams.sort();
 	return url.toString();
 }
+function pathOnly(c: Context<AppContext>): string {
+	const url = new URL(c.req.url);
+	url.search = "";
+	return url.toString();
+}
 
 // ─── Middleware Factories ─────────────────────────────────────────────────────
 
@@ -70,6 +75,20 @@ export function cachedDetail() {
 		cacheName: CACHE_NAME,
 		cacheControl: cc("DETAIL"),
 		keyGenerator: normalizedUrl,
+		onCacheNotAvailable: false,
+	});
+}
+
+/**
+ * Same TTL as cachedDetail, but ignores the query string entirely.
+ * Use for endpoints that take no params (e.g. github/contributions),
+ * so ?x=random can't bypass the cache and hammer upstream.
+ */
+export function cachedDetailNoQuery() {
+	return cache({
+		cacheName: CACHE_NAME,
+		cacheControl: cc("DETAIL"),
+		keyGenerator: pathOnly,
 		onCacheNotAvailable: false,
 	});
 }
