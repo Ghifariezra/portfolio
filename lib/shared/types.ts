@@ -399,6 +399,8 @@ export type GithubActivityItem = {
 	action: string | null;
 	commits: number | null;
 	ref: string | null;
+	title: string | null;
+	url: string | null;
 };
 
 export type GithubProfile = {

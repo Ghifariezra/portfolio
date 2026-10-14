@@ -109,7 +109,7 @@ export class GithubService extends BaseService {
 	public async getRecentActivity(limit = 10): Promise<GithubActivityItem[]> {
 		// biome-ignore lint/suspicious/noExplicitAny: event payload beda tiap tipe
 		const events = await this.rest<any[]>(
-			`/users/${this.env.GITHUB_USERNAME}/events/public?per_page=30`,
+			`/users/${this.env.GITHUB_USERNAME}/events/public?per_page=100`,
 		);
 
 		return events
@@ -121,6 +121,13 @@ export class GithubService extends BaseService {
 				action: e.payload?.action ?? null,
 				commits: e.payload?.size ?? null,
 				ref: e.payload?.ref ?? null,
+				title:
+					e.payload?.pull_request?.title ?? e.payload?.issue?.title ?? null,
+				url:
+					e.payload?.pull_request?.html_url ??
+					e.payload?.comment?.html_url ??
+					e.payload?.issue?.html_url ??
+					null,
 			}))
 			.sort((a, b) => b.createdAt.localeCompare(a.createdAt))
 			.slice(0, limit);

@@ -109,7 +109,7 @@ export class PublicController extends BaseController {
 	public getGithubActivity = (c: Context<AppContext>) =>
 		this.handle(c, async () => {
 			const limit = Math.min(
-				30,
+				100,
 				Math.max(1, Number(c.req.query("limit")) || 10),
 			);
 			return ok(c, await this.github(c).getRecentActivity(limit));
