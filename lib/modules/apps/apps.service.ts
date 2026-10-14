@@ -122,12 +122,10 @@ export class AppsService extends BaseService {
 	 * Assign Tags to App
 	 */
 	public async assignTags(appId: string, tagIds: string[]): Promise<void> {
-		const { error } = await this.db
-			.schema("portfolio")
-			.rpc("assign_app_tags", {
-				p_app_id: appId,
-				p_tag_ids: tagIds,
-			});
+		const { error } = await this.db.schema("portfolio").rpc("assign_app_tags", {
+			p_app_id: appId,
+			p_tag_ids: tagIds,
+		});
 
 		if (error) {
 			this.unwrap(null, error);
