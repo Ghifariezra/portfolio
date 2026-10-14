@@ -28,7 +28,7 @@ const envSchema = z.object({
 
 	// GitHub
 	GITHUB_TOKEN: z.string().min(1, "GITHUB_TOKEN is required"),
-	GITHUB_USERNAME: z.string().default("Ghifariezra"),
+	GITHUB_USERNAME: z.string().min(1, "GITHUB_USERNAME is required"),
 });
 
 export type Env = z.infer<typeof envSchema>;
