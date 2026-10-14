@@ -106,25 +106,25 @@ export class GithubService extends BaseService {
 		};
 	}
 
-    public async getRecentActivity(limit = 10): Promise<GithubActivityItem[]> {
-        // biome-ignore lint/suspicious/noExplicitAny: event payload beda tiap tipe
-        const events = await this.rest<any[]>(
-            `/users/${this.env.GITHUB_USERNAME}/events/public?per_page=30`,
-        );
+	public async getRecentActivity(limit = 10): Promise<GithubActivityItem[]> {
+		// biome-ignore lint/suspicious/noExplicitAny: event payload beda tiap tipe
+		const events = await this.rest<any[]>(
+			`/users/${this.env.GITHUB_USERNAME}/events/public?per_page=30`,
+		);
 
-        return events
-            .map((e) => ({
-                id: e.id,
-                type: e.type,
-                repo: e.repo.name,
-                createdAt: e.created_at,
-                action: e.payload?.action ?? null,
-                commits: e.payload?.size ?? null,
-                ref: e.payload?.ref ?? null,
-            }))
-            .sort((a, b) => b.createdAt.localeCompare(a.createdAt))
-            .slice(0, limit);
-    }
+		return events
+			.map((e) => ({
+				id: e.id,
+				type: e.type,
+				repo: e.repo.name,
+				createdAt: e.created_at,
+				action: e.payload?.action ?? null,
+				commits: e.payload?.size ?? null,
+				ref: e.payload?.ref ?? null,
+			}))
+			.sort((a, b) => b.createdAt.localeCompare(a.createdAt))
+			.slice(0, limit);
+	}
 
 	public async getProfile(): Promise<GithubProfile> {
 		// biome-ignore lint/suspicious/noExplicitAny: response GitHub, di-map manual di bawah
