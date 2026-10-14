@@ -2,6 +2,7 @@ import type { AppContext } from "@lib/core/context";
 import { authenticate } from "@lib/middleware/auth";
 // Middlewares
 import { bootstrap } from "@lib/middleware/bootstrap";
+import { purgeOnWrite } from "@lib/middleware/cached";
 import { corsMiddleware } from "@lib/middleware/cors";
 import { analyticsRoutes } from "@lib/modules/analytics/analytics.routes";
 import { appsRoutes } from "@lib/modules/apps/apps.routes";
@@ -56,6 +57,25 @@ app.use("/api/v1/*", async (c, next) => {
 	// Sisa HTTP methods (PUT, DELETE, POST) di endpoint lain semuanya terproteksi
 	return authenticate(c, next);
 });
+
+// ─── Purge cache publik setelah konten berubah ────────────────────────────────
+// Sengaja TIDAK termasuk: /messages (PUT guest tanpa auth, bisa dipakai spam purge), /locks.
+// /user hanya untuk PUT (edit profil), lihat app.on di bawah.
+const CONTENT_PATHS = [
+	"projects",
+	"blogs",
+	"schedules",
+	"taxonomies",
+	"resume",
+	"apps",
+	"collaborators",
+	"batch-jobs",
+];
+for (const p of CONTENT_PATHS) {
+	app.use(`/api/v1/${p}/*`, purgeOnWrite());
+}
+
+app.on("PUT", "/api/v1/user/*", purgeOnWrite());
 
 // ─── API Routes Container ─────────────────────────────────────────────────────
 const api = new Hono<AppContext>();

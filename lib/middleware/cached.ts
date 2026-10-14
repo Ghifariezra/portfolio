@@ -1,6 +1,11 @@
 import type { AppContext } from "@lib/core/context";
-import type { Context } from "hono";
+import type { Context, MiddlewareHandler } from "hono";
 import { cache } from "hono/cache";
+
+export const noStore = (): MiddlewareHandler<AppContext> => async (c, next) => {
+	await next();
+	c.header("Cache-Control", "no-store");
+};
 
 // ─── Cache Name ───────────────────────────────────────────────────────────────
 
@@ -9,14 +14,10 @@ const CACHE_NAME = "portfolio-api-v1";
 // ─── TTL Presets (in seconds) ─────────────────────────────────────────────────
 
 const TTL = {
-	/** Profile, certificates, skills — near-static */
-	STATIC: { sMaxAge: 86400, maxAge: 3600, swr: 3600 },
-	/** Blog/project detail pages */
-	DETAIL: { sMaxAge: 3600, maxAge: 300, swr: 600 },
-	/** Blog/project list pages */
-	LIST: { sMaxAge: 300, maxAge: 60, swr: 120 },
-	/** Short-lived / frequently updated */
-	SHORT: { sMaxAge: 60, maxAge: 30, swr: 30 },
+	STATIC: { sMaxAge: 3600 },
+	DETAIL: { sMaxAge: 120 },
+	LIST: { sMaxAge: 300 },
+	SHORT: { sMaxAge: 60 },
 } as const;
 
 type TTLKey = keyof typeof TTL;
@@ -24,8 +25,7 @@ type TTLKey = keyof typeof TTL;
 // ─── Cache-Control Builder ────────────────────────────────────────────────────
 
 function cc(key: TTLKey): string {
-	const t = TTL[key];
-	return `public, s-maxage=${t.sMaxAge}, max-age=${t.maxAge}, stale-while-revalidate=${t.swr}`;
+	return `public, max-age=0, must-revalidate, s-maxage=${TTL[key].sMaxAge}`;
 }
 
 // ─── Cache Key Generator ──────────────────────────────────────────────────────
@@ -130,3 +130,37 @@ export function cachedShort() {
 		onCacheNotAvailable: false,
 	});
 }
+
+const PUBLIC_PREFIX = "/api/v1/public";
+const PURGE_PATHS = ["/home", "/projects", "/notes", "/apps"].map(
+	(p) => PUBLIC_PREFIX + p,
+);
+
+export async function purgePublicCache(c: Context<AppContext>) {
+	const store = await caches.open(CACHE_NAME);
+	const base = new URL(c.req.url).origin;
+	const allowed = c.get("env").ALLOWED_ORIGINS;
+	const origins = ["", ...(Array.isArray(allowed) ? allowed : [allowed])];
+
+	await Promise.all(
+		PURGE_PATHS.flatMap((path) =>
+			origins.map((o) => {
+				const u = new URL(path, base);
+				u.searchParams.set("__o", o); // harus identik dengan key di normalizedUrl
+				return store.delete(u.toString());
+			}),
+		),
+	);
+}
+
+export const purgeOnWrite =
+	(): MiddlewareHandler<AppContext> => async (c, next) => {
+		await next();
+		if (!["POST", "PUT", "PATCH", "DELETE"].includes(c.req.method)) return;
+		if (c.res.status >= 400) return;
+		try {
+			await purgePublicCache(c);
+		} catch (e) {
+			console.error("[purge]", e); // jangan sampai mutation gagal gara-gara purge
+		}
+	};
