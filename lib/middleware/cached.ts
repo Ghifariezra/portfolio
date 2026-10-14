@@ -34,14 +34,23 @@ function cc(key: TTLKey): string {
 // Normalise by sorting query params so ?limit=20&page=1 and ?page=1&limit=20
 // resolve to the same cache entry.
 
+function originTag(c: Context<AppContext>): string {
+	const origin = c.req.header("Origin") ?? "";
+	const allowed = c.get("env").ALLOWED_ORIGINS;
+	return allowed.includes(origin) ? origin : "";
+}
+
 function normalizedUrl(c: Context<AppContext>): string {
 	const url = new URL(c.req.url);
 	url.searchParams.sort();
+	url.searchParams.set("__o", originTag(c));
 	return url.toString();
 }
+
 function pathOnly(c: Context<AppContext>): string {
 	const url = new URL(c.req.url);
 	url.search = "";
+	url.searchParams.set("__o", originTag(c));
 	return url.toString();
 }
 
