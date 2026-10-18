@@ -5,14 +5,23 @@
 		"moduleResolution": "Bundler",
 		"strict": true,
 		"skipLibCheck": true,
+		"noEmit": true,
 		"lib": ["ESNext"],
-		"baseUrl": ".",
 		"paths": {
 			"@/*": ["./src/*"],
 			"@lib/*": ["./lib/*"]
 		},
-		"types": ["node", "@cloudflare/workers-types"]
+		"types": [
+			"./worker-configuration.d.ts",
+			"@cloudflare/vitest-plugin/types",
+			"node"
+		]
 	},
-	"include": ["src/**/*", "lib/**/*", "worker-configuration.d.ts"],
+	"include": [
+		"src/**/*",
+		"lib/**/*",
+		"tests/**/*",
+		"worker-configuration.d.ts"
+	],
 	"exclude": ["node_modules", ".wrangler"]
 }
