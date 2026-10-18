@@ -1,10 +1,10 @@
 import type { Env as ZodEnv } from "@lib/env";
 
 type Variables = {
-	config: ZodEnv;
+    config: ZodEnv;
 };
 
 export interface AppContext {
-	Bindings: CloudflareBindings;
-	Variables: Variables;
+    Bindings: CloudflareBindings;
+    Variables: Variables;
 }
