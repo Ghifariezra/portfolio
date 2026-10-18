@@ -11,6 +11,18 @@ export class Fetch {
         return this.request(url, "POST", headers, body);
     }
 
+    protected postForm(
+        url: string | URL,
+        form: URLSearchParams,
+        headers: Record<string, string> = {},
+    ): Promise<Response> {
+        return this.fetchFn(url.toString(), {
+            method: "POST",
+            headers: { "Content-Type": "application/x-www-form-urlencoded", ...headers },
+            body: form.toString(),
+        });
+    }
+
     protected async json<T>(res: Response): Promise<T> {
         return (await res.json()) as T;
     }
