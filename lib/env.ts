@@ -15,3 +15,17 @@ export type Env = z.infer<typeof schema>;
 export function parseEnv(raw: unknown): Env {
     return schema.parse(raw);
 }
+
+const azureSchema = z.object({
+    TENANT_ID: z.string().min(1),
+    GRANT_TYPE: z.string().min(1),
+    CLIENT_ID: z.string().min(1),
+    CLIENT_SECRET: z.string().min(1),
+    RESOURCE: z.string().min(1),
+});
+
+export type AzureEnv = z.infer<typeof azureSchema>;
+
+export function parseAzureEnv(raw: unknown): AzureEnv {
+    return azureSchema.parse(raw);
+}
