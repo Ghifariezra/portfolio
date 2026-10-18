@@ -18,4 +18,13 @@ export default defineConfig({
             },
         }),
     ],
+    test: {
+        include: ["tests/**/*.test.ts"],
+        // file test berjalan paralel; batasi jumlah worker (satu worker = satu proses workerd)
+        fileParallelism: true,
+        maxWorkers: 4,
+        // spy dari vi.spyOn dikembalikan otomatis sebelum tiap test, jadi mock tidak bocor antar test
+        restoreMocks: true,
+        testTimeout: 10_000,
+    },
 });
