@@ -1,0 +1,52 @@
+name: Tests
+
+on:
+    pull_request:
+    push:
+        branches:
+            - main
+            - rewrite
+    # Lets deploy.yml reuse this workflow as a gate (see jobs.test in deploy.yml)
+    workflow_call:
+
+permissions:
+    contents: read
+
+# Cancel older runs of the same branch/PR when a new commit is pushed
+concurrency:
+    group: tests-${{ github.workflow }}-${{ github.ref }}
+    cancel-in-progress: true
+
+jobs:
+    test:
+        name: Lint, typecheck, test
+        runs-on: ubuntu-latest
+        timeout-minutes: 10
+
+        steps:
+            - name: Checkout Repository
+              uses: actions/checkout@v4
+
+            - name: Setup pnpm
+              uses: pnpm/action-setup@v4
+              with:
+                  version: 10
+
+            - name: Setup Node.js
+              uses: actions/setup-node@v4
+              with:
+                  node-version: "22"
+                  cache: "pnpm"
+
+            - name: Install Dependencies
+              run: pnpm install --frozen-lockfile
+
+            # Read-only check (no --write), so CI fails instead of silently fixing code
+            - name: Lint (Biome)
+              run: pnpm check
+
+            - name: Typecheck
+              run: pnpm typecheck
+
+            - name: Run tests
+              run: pnpm test

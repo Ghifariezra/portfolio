@@ -33,3 +33,7 @@ lerna-debug.log*
 .DS_Store
 docs/*
 !docs/API-SPECS.md
+
+scripts/
+changes_current_branch.txt
+codebase-dump.txt

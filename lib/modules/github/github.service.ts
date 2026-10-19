@@ -1,223 +1,58 @@
-import {
-	BaseService,
-	type ServiceContext,
-	ServiceError,
-} from "@lib/core/service";
-import type {
-	GithubActivityItem,
-	GithubContributions,
-	GithubProfile,
-} from "@lib/shared/types";
+import type { PublicRepo, RawContributor, RawRepo, RepoContributor, RepoLanguage } from "../../dto/github.dto";
+import type { GithubClient } from "./github.client";
 
-const GQL_URL = "https://api.github.com/graphql";
-const REST_URL = "https://api.github.com";
+export class GithubService {
+    constructor(private readonly client: GithubClient) {}
 
-const CONTRIB_QUERY = /* GraphQL */ `
-	query ($login: String!, $from: DateTime!, $to: DateTime!) {
-		user(login: $login) {
-			repositoryDiscussions {
-				totalCount
-			}
-			repositoryDiscussionComments {
-				totalCount
-			}
-			contributionsCollection(from: $from, to: $to) {
-				totalCommitContributions
-				totalPullRequestContributions
-				totalIssueContributions
-				totalPullRequestReviewContributions
-				restrictedContributionsCount
-				contributionCalendar {
-					totalContributions
-					weeks {
-						contributionDays {
-							date
-							contributionCount
-							color
-							weekday
-						}
-					}
-				}
-			}
-		}
-	}
-`;
+    async getPublicRepo(owner: string, repo: string): Promise<PublicRepo | null> {
+        const raw = await this.client.getRepo(owner, repo);
+        if (!raw || !GithubService.isPublic(raw)) return null;
 
-// BARU: komentar discussion milik user
-const DISCUSSION_QUERY = /* GraphQL */ `
-	query ($login: String!) {
-		user(login: $login) {
-			repositoryDiscussionComments(first: 20) {
-				nodes {
-					id
-					url
-					createdAt
-					discussion {
-						title
-						repository {
-							nameWithOwner
-						}
-					}
-				}
-			}
-		}
-	}
-`;
+        const [readme, languages, contributors] = await Promise.all([
+            this.client.getReadme(owner, repo),
+            this.client.getLanguages(owner, repo),
+            this.client.getContributors(owner, repo),
+        ]);
 
-export class GithubService extends BaseService {
-	private static instance: GithubService;
+        return {
+            name: raw.name,
+            url: raw.html_url,
+            about: raw.description,
+            homepage: raw.homepage,
+            topics: raw.topics ?? [],
+            license: raw.license?.spdx_id ?? null,
+            stars: raw.stargazers_count,
+            forks: raw.forks_count,
+            archived: raw.archived,
+            isFork: raw.fork,
+            defaultBranch: raw.default_branch,
+            pushedAt: raw.pushed_at,
+            languages: GithubService.toLanguages(languages),
+            contributors: contributors.map(GithubService.toContributor),
+            readme,
+        };
+    }
 
-	private constructor(ctx: ServiceContext) {
-		super(ctx);
-	}
+    private static isPublic(r: RawRepo): boolean {
+        return !r.private && r.visibility === "public";
+    }
 
-	public static getInstance(ctx: ServiceContext): GithubService {
-		if (!GithubService.instance) {
-			GithubService.instance = new GithubService(ctx);
-		}
-		return GithubService.instance;
-	}
+    private static toLanguages(bytes: Record<string, number>): RepoLanguage[] {
+        const total = Object.values(bytes).reduce((a, b) => a + b, 0);
+        return Object.entries(bytes)
+            .map(([name, b]) => ({
+                name,
+                percent: total ? Math.round((b / total) * 1000) / 10 : 0,
+            }))
+            .sort((a, b) => b.percent - a.percent);
+    }
 
-	private get headers(): Record<string, string> {
-		return {
-			Authorization: `Bearer ${this.env.GITHUB_TOKEN}`,
-			"User-Agent": "portfolio-api",
-			Accept: "application/vnd.github+json",
-		};
-	}
-
-	private async rest<T>(path: string): Promise<T> {
-		const res = await fetch(`${REST_URL}${path}`, { headers: this.headers });
-		if (!res.ok)
-			throw new ServiceError(`GitHub REST ${res.status}`, "UPSTREAM");
-		return (await res.json()) as T;
-	}
-
-	public async getContributions(days = 365): Promise<GithubContributions> {
-		const to = new Date();
-		const from = new Date(to.getTime() - days * 24 * 60 * 60 * 1000);
-
-		const res = await fetch(GQL_URL, {
-			method: "POST",
-			headers: { ...this.headers, "Content-Type": "application/json" },
-			body: JSON.stringify({
-				query: CONTRIB_QUERY,
-				variables: {
-					login: this.env.GITHUB_USERNAME,
-					from: from.toISOString(),
-					to: to.toISOString(),
-				},
-			}),
-		});
-
-		if (!res.ok)
-			throw new ServiceError(`GitHub GraphQL ${res.status}`, "UPSTREAM");
-
-		// biome-ignore lint/suspicious/noExplicitAny: response GitHub, di-map manual di bawah
-		const json: any = await res.json();
-		if (json.errors) throw new ServiceError(json.errors[0].message, "UPSTREAM");
-		if (!json.data?.user)
-			throw new ServiceError("GitHub user not found", "NOT_FOUND");
-
-		const u = json.data.user;
-		const c = u.contributionsCollection;
-		return {
-			total: c.contributionCalendar.totalContributions,
-			commits: c.totalCommitContributions,
-			pullRequests: c.totalPullRequestContributions,
-			issues: c.totalIssueContributions,
-			reviews: c.totalPullRequestReviewContributions,
-			discussions: u.repositoryDiscussions.totalCount,
-			discussionComments: u.repositoryDiscussionComments.totalCount,
-			privateContributions: c.restrictedContributionsCount,
-			weeks: c.contributionCalendar.weeks.map(
-				(w: { contributionDays: unknown[] }) => w.contributionDays,
-			),
-		};
-	}
-
-	// BARU: ambil komentar discussion lewat GraphQL.
-	// Kalau gagal, return [] supaya recent activity tetap jalan.
-	private async getDiscussionComments(): Promise<GithubActivityItem[]> {
-		try {
-			const res = await fetch(GQL_URL, {
-				method: "POST",
-				headers: { ...this.headers, "Content-Type": "application/json" },
-				body: JSON.stringify({
-					query: DISCUSSION_QUERY,
-					variables: { login: this.env.GITHUB_USERNAME },
-				}),
-			});
-			if (!res.ok) return [];
-
-			// biome-ignore lint/suspicious/noExplicitAny: response GitHub, di-map manual di bawah
-			const json: any = await res.json();
-			// biome-ignore lint/suspicious/noExplicitAny: node GraphQL, di-map manual di bawah
-			const nodes: any[] =
-				json.data?.user?.repositoryDiscussionComments?.nodes ?? [];
-
-			return nodes.map((n) => ({
-				id: `dc-${n.id}`,
-				type: "DiscussionCommentEvent",
-				repo: n.discussion.repository.nameWithOwner,
-				createdAt: n.createdAt,
-				action: "created",
-				commits: null,
-				ref: null,
-				title: n.discussion.title,
-				url: n.url,
-			}));
-		} catch {
-			return [];
-		}
-	}
-
-	// DIGANTI: REST events + komentar discussion digabung
-	public async getRecentActivity(limit = 10): Promise<GithubActivityItem[]> {
-		const [events, comments] = await Promise.all([
-			// biome-ignore lint/suspicious/noExplicitAny: event payload beda tiap tipe
-			this.rest<any[]>(
-				`/users/${this.env.GITHUB_USERNAME}/events/public?per_page=100`,
-			),
-			this.getDiscussionComments(),
-		]);
-
-		const mapped: GithubActivityItem[] = events.map((e) => ({
-			id: e.id,
-			type: e.type,
-			repo: e.repo.name,
-			createdAt: e.created_at,
-			action: e.payload?.action ?? null,
-			commits: e.payload?.size ?? null,
-			ref: e.payload?.ref ?? null,
-			title:
-				e.payload?.pull_request?.title ??
-				e.payload?.issue?.title ??
-				e.payload?.discussion?.title ??
-				null,
-			url:
-				e.payload?.pull_request?.html_url ??
-				e.payload?.comment?.html_url ??
-				e.payload?.issue?.html_url ??
-				e.payload?.discussion?.html_url ??
-				null,
-		}));
-
-		return [...mapped, ...comments]
-			.sort((a, b) => b.createdAt.localeCompare(a.createdAt))
-			.slice(0, limit);
-	}
-
-	public async getProfile(): Promise<GithubProfile> {
-		// biome-ignore lint/suspicious/noExplicitAny: response GitHub, di-map manual di bawah
-		const u = await this.rest<any>(`/users/${this.env.GITHUB_USERNAME}`);
-		return {
-			login: u.login,
-			avatar: u.avatar_url,
-			url: u.html_url,
-			followers: u.followers,
-			following: u.following,
-			publicRepos: u.public_repos,
-		};
-	}
+    private static toContributor(c: RawContributor): RepoContributor {
+        return {
+            login: c.login,
+            avatarUrl: c.avatar_url,
+            url: c.html_url,
+            contributions: c.contributions,
+        };
+    }
 }
