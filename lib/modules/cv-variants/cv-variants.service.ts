@@ -64,6 +64,13 @@ export class CvVariantsService extends CrudService<CvVariantsRepository> {
         return this.resolve(await this.repo.findDefaultId(profileId));
     }
 
+    /** Varian default untuk endpoint publik: nomor telepon dibuang. Hapus 2 baris destructuring kalau telepon memang boleh publik. */
+    async resolveDefaultPublic() {
+        const { basics, ...rest } = await this.resolveDefault();
+        const { phone: _phone, ...publicBasics } = basics;
+        return { ...rest, basics: publicBasics };
+    }
+
     private async assertOwned(id: string): Promise<void> {
         await this.repo.getById(await this.owner.getProfileId(), "admin", id);
     }

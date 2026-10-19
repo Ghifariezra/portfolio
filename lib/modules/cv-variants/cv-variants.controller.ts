@@ -1,13 +1,14 @@
 import type { AppContext } from "@lib/core/context";
+import { publicCacheHeaders } from "@lib/http/portfolio.middleware";
 import { ResourceController } from "@lib/http/resource.controller";
 import { parseBody, parseParams } from "@lib/http/validate";
 import { idParam } from "@lib/validation/common";
-import type { Hono } from "hono";
+import { Hono } from "hono";
 import { cvVariantCreate, cvVariantItems, cvVariantUpdate } from "./cv-variants.schema";
 import type { CvVariantsService, VariantItems } from "./cv-variants.service";
 
-// Sengaja hanya admin: hasil resolve berisi email dan nomor telepon.
-// Kalau CV mau dirender (PDF), panggil dengan bearer token dari Worker sendiri.
+// CRUD varian CV hanya admin (hasil resolve penuh berisi email dan nomor telepon).
+// Satu-satunya route publik: GET /public/cv-variants/default, yang membuang nomor telepon.
 export class CvVariantsController extends ResourceController<CvVariantsService> {
     constructor() {
         super({
@@ -16,6 +17,14 @@ export class CvVariantsController extends ResourceController<CvVariantsService> 
             schemas: { create: cvVariantCreate, update: cvVariantUpdate },
             publicRead: false,
         });
+    }
+
+    // Menggantikan perilaku bawaan (publicRead: false => tanpa router publik) dengan satu route CV default.
+    override buildPublic(): Hono<AppContext> {
+        const r = new Hono<AppContext>();
+        r.use("*", publicCacheHeaders);
+        r.get("/default", async (c) => c.json({ data: await c.var.container.cvVariants.resolveDefaultPublic() }));
+        return r;
     }
 
     protected override registerAdminExtras(router: Hono<AppContext>): void {
