@@ -37,3 +37,12 @@ export const publicCacheHeaders = createMiddleware<AppContext>(async (c, next) =
         c.header("Cache-Control", PUBLIC_CACHE_CONTROL);
     }
 });
+
+/**
+ * Respons admin (data tersembunyi, error auth) tidak boleh disimpan cache perantara mana pun.
+ * Dipasang sebelum withContainer supaya error konfigurasi ikut kena.
+ */
+export const adminNoStore = createMiddleware<AppContext>(async (c, next) => {
+    await next();
+    c.header("Cache-Control", "no-store");
+});

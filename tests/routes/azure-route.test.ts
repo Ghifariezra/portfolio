@@ -1,7 +1,7 @@
 import { sharedTokenCache } from "@lib/modules/azure/azure.client";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { createApp } from "../src/app";
-import { MemoryCacheStore } from "./helpers/memory-cache-store";
+import { createApp } from "../../src/app";
+import { MemoryCacheStore } from "../helpers/memory-cache-store";
 
 const env = {
     TENANT_ID: "tenant",

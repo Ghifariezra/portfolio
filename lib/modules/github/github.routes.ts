@@ -1,6 +1,6 @@
 import type { AppContext } from "@lib/core/context";
 import { type CacheStore, cacheResponses, WorkersCacheStore } from "@lib/middleware/cache";
-import { config } from "@lib/middleware/config";
+import { githubConfig } from "@lib/middleware/config";
 import { Hono } from "hono";
 import { GithubController } from "./github.controller";
 
@@ -21,7 +21,7 @@ export function createGithubRoutes({
     routes.get(
         "/:repo",
         cacheResponses({ store: cacheStore, ttlByStatus: PROJECT_CACHE_TTL }),
-        config,
+        githubConfig,
         controller.getProject,
     );
 

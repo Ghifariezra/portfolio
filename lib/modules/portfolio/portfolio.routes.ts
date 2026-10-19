@@ -1,5 +1,5 @@
 import type { AppContext } from "@lib/core/context";
-import { withContainer } from "@lib/http/portfolio.middleware";
+import { adminNoStore, withContainer } from "@lib/http/portfolio.middleware";
 import type { RouteModule } from "@lib/http/route-module";
 import { Hono } from "hono";
 import { AppsController } from "../apps/apps.controller";
@@ -36,6 +36,8 @@ export class PortfolioRoutes {
     build(): Hono<AppContext> {
         const api = new Hono<AppContext>();
         // Dipasang di sub-app ini saja, jadi /projects dan /azure tidak ikut kena.
+        // adminNoStore harus di depan withContainer, supaya 503 konfigurasi juga membawa no-store.
+        api.use("/admin/*", adminNoStore);
         api.use("*", withContainer);
 
         for (const m of this.modules) {

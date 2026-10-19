@@ -1,13 +1,10 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { createApp } from "../src/app";
-import { MemoryCacheStore } from "./helpers/memory-cache-store";
+import { createApp } from "../../src/app";
+import { MemoryCacheStore } from "../helpers/memory-cache-store";
 
 const env = {
     GITHUB_TOKEN: "test-token",
     GITHUB_USERNAME: "Ghifariezra",
-    SUPABASE_URL: "https://example.supabase.co",
-    SUPABASE_SERVICE_ROLE_KEY: "k",
-    JWT_SECRET: "x".repeat(32),
 };
 
 const publicRepo = {
@@ -74,6 +71,7 @@ describe("GET /projects/:repo", () => {
     });
 
     it("returns 500 when env is incomplete", async () => {
+        vi.spyOn(console, "error").mockImplementation(() => {});
         const res = await newApp().request("/projects/demo", {}, { ...env, GITHUB_TOKEN: "" });
         expect(res.status).toBe(500);
     });

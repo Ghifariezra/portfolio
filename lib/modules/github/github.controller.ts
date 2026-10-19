@@ -24,7 +24,7 @@ export class GithubController {
 
         // owner selalu dari env, bukan dari URL, supaya API ini
         // tidak bisa dipakai orang lain sebagai proxy ke GitHub
-        const { GITHUB_TOKEN, GITHUB_USERNAME } = c.var.config;
+        const { GITHUB_TOKEN, GITHUB_USERNAME } = c.var.github;
         const result = await this.createService(GITHUB_TOKEN).getPublicRepo(GITHUB_USERNAME, repo);
 
         return result ? c.json(result) : c.json({ error: "not found" }, 404);

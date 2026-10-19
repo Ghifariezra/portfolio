@@ -11,10 +11,7 @@ function build(result: unknown) {
 
     const app = new Hono<AppContext>();
     app.use(async (c, next) => {
-        c.set("config", {
-            GITHUB_TOKEN: "tok",
-            GITHUB_USERNAME: "Ghifariezra",
-        } as AppContext["Variables"]["config"]);
+        c.set("github", { GITHUB_TOKEN: "tok", GITHUB_USERNAME: "Ghifariezra" });
         await next();
     });
     app.get("/:repo", controller.getProject);

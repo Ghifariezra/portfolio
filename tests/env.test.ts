@@ -1,40 +1,34 @@
-import { parseAzureEnv, parseEnv } from "@lib/env";
+import { parseAzureEnv, parseGithubEnv, parsePortfolioEnv } from "@lib/env";
 import { describe, expect, it } from "vitest";
 
-const valid = {
-    GITHUB_TOKEN: "t",
-    GITHUB_USERNAME: "Ghifariezra",
-    SUPABASE_URL: "https://example.supabase.co",
-    SUPABASE_SERVICE_ROLE_KEY: "k",
-    JWT_SECRET: "x".repeat(32),
-};
+const validGithub = { GITHUB_TOKEN: "t", GITHUB_USERNAME: "Ghifariezra" };
 
-describe("parseEnv", () => {
-    it("accepts a complete env and applies defaults", () => {
-        const env = parseEnv(valid);
-        expect(env.ALLOWED_ORIGINS).toBe("");
-        expect(env.APP_ENV).toBe("development");
+describe("parseGithubEnv", () => {
+    it("accepts the two GitHub variables and nothing else", () => {
+        expect(parseGithubEnv(validGithub)).toEqual(validGithub);
     });
 
-    it("rejects an empty GITHUB_TOKEN", () => {
-        expect(() => parseEnv({ ...valid, GITHUB_TOKEN: "" })).toThrow();
+    it("does not require Supabase, JWT, or Azure variables", () => {
+        expect(() => parseGithubEnv(validGithub)).not.toThrow();
     });
 
-    it("rejects a SUPABASE_URL that is not a URL", () => {
-        expect(() => parseEnv({ ...valid, SUPABASE_URL: "not-a-url" })).toThrow();
+    it.each(Object.keys(validGithub))("rejects an empty %s", (key) => {
+        expect(() => parseGithubEnv({ ...validGithub, [key]: "" })).toThrow();
     });
 
-    it("applies the JWT_SECRET boundary: 31 chars rejected, 32 accepted", () => {
-        expect(() => parseEnv({ ...valid, JWT_SECRET: "x".repeat(31) })).toThrow();
-        expect(() => parseEnv({ ...valid, JWT_SECRET: "x".repeat(32) })).not.toThrow();
+    it.each(Object.keys(validGithub))("rejects a missing %s", (key) => {
+        const { [key]: _omit, ...rest } = validGithub as Record<string, string>;
+        expect(() => parseGithubEnv(rest)).toThrow();
     });
 
-    it("rejects an unknown APP_ENV value", () => {
-        expect(() => parseEnv({ ...valid, APP_ENV: "staging" })).toThrow();
+    it("applies the length boundary: 0 characters rejected, 1 accepted", () => {
+        expect(() => parseGithubEnv({ ...validGithub, GITHUB_TOKEN: "" })).toThrow();
+        expect(() => parseGithubEnv({ ...validGithub, GITHUB_TOKEN: "x" })).not.toThrow();
     });
 
-    it("does not require any Azure variable", () => {
-        expect(() => parseEnv(valid)).not.toThrow();
+    it("drops variables that are not GitHub's", () => {
+        const parsed = parseGithubEnv({ ...validGithub, SUPABASE_URL: "https://example.supabase.co" });
+        expect(Object.keys(parsed).sort()).toEqual(Object.keys(validGithub).sort());
     });
 });
 
@@ -61,7 +55,36 @@ describe("parseAzureEnv", () => {
     });
 
     it("drops variables that are not Azure's", () => {
-        const parsed = parseAzureEnv({ ...validAzure, ...valid });
+        const parsed = parseAzureEnv({ ...validAzure, ...validGithub });
         expect(Object.keys(parsed).sort()).toEqual(Object.keys(validAzure).sort());
+    });
+});
+
+const validPortfolio = {
+    SUPABASE_URL: "https://example.supabase.co",
+    SUPABASE_SERVICE_ROLE_KEY: "k",
+    ADMIN_API_TOKEN: "t".repeat(24),
+};
+
+describe("parsePortfolioEnv", () => {
+    it("accepts a complete env", () => {
+        expect(parsePortfolioEnv(validPortfolio)).toEqual(validPortfolio);
+    });
+
+    it("keeps ADMIN_API_TOKEN optional so public routes still work (admin fails closed elsewhere)", () => {
+        const { ADMIN_API_TOKEN: _omit, ...withoutToken } = validPortfolio;
+        expect(() => parsePortfolioEnv(withoutToken)).not.toThrow();
+    });
+
+    it("rejects a SUPABASE_URL that is not a URL", () => {
+        expect(() => parsePortfolioEnv({ ...validPortfolio, SUPABASE_URL: "not-a-url" })).toThrow();
+    });
+
+    it("rejects an empty SUPABASE_SERVICE_ROLE_KEY", () => {
+        expect(() => parsePortfolioEnv({ ...validPortfolio, SUPABASE_SERVICE_ROLE_KEY: "" })).toThrow();
+    });
+
+    it("does not enforce the token length (that is AdminGuard's job)", () => {
+        expect(() => parsePortfolioEnv({ ...validPortfolio, ADMIN_API_TOKEN: "short" })).not.toThrow();
     });
 });
