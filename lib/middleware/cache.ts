@@ -35,6 +35,18 @@ export function defaultCacheKey(c: Context): string {
     return `${url.origin}${url.pathname.toLowerCase()}`;
 }
 
+/**
+ * Header yang bergantung pada permintaan (CORS, Vary) tidak boleh ikut tersimpan: kalau tersimpan,
+ * respons untuk origin A akan dikirim ke origin B dengan header milik A.
+ */
+function forStorage(res: Response): Response {
+    const copy = new Response(res.body, res);
+    for (const name of [...copy.headers.keys()]) {
+        if (name === "vary" || name.startsWith("access-control-")) copy.headers.delete(name);
+    }
+    return copy;
+}
+
 async function safeGet(store: CacheStore, key: string): Promise<Response | undefined> {
     try {
         return await store.get(key);
@@ -82,7 +94,7 @@ export function cacheResponses(options: CacheOptions): MiddlewareHandler {
         await next();
 
         const ttl = ttlByStatus[c.res.status] ?? 0;
-        const snapshot = ttl > 0 ? c.res.clone() : undefined;
+        const snapshot = ttl > 0 ? forStorage(c.res.clone()) : undefined;
         c.header("X-Cache", "MISS");
 
         if (snapshot) {

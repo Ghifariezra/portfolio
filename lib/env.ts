@@ -29,3 +29,19 @@ export type AzureEnv = z.infer<typeof azureSchema>;
 export function parseAzureEnv(raw: unknown): AzureEnv {
     return azureSchema.parse(raw);
 }
+
+/**
+ * Env khusus API portfolio. ADMIN_API_TOKEN sengaja opsional di sini:
+ * route publik tetap jalan, sedangkan route admin fail-closed (503) lewat AdminGuard.
+ */
+const portfolioSchema = z.object({
+    SUPABASE_URL: z.url(),
+    SUPABASE_SERVICE_ROLE_KEY: z.string().min(1),
+    ADMIN_API_TOKEN: z.string().optional(),
+});
+
+export type PortfolioEnv = z.infer<typeof portfolioSchema>;
+
+export function parsePortfolioEnv(raw: unknown): PortfolioEnv {
+    return portfolioSchema.parse(raw);
+}
