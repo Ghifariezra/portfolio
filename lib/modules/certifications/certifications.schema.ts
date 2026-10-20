@@ -10,6 +10,7 @@ const base = z.strictObject({
     expires_date: monthDate.nullable(),
     credential_id: nullableText(200),
     credential_url: httpUrl.nullable(),
+    report_url: httpUrl.nullable(),
     summary: nullableText(),
     sort_order: sortOrder,
     is_visible: z.boolean(),
