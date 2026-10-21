@@ -91,6 +91,19 @@ export interface RawIssueSearch {
     search: { nodes: (RawClosedIssue | Record<string, never> | null)[] };
 }
 
+/** Issue yang ditutup oleh sebuah PR; sama seperti RawClosedIssue tapi tanpa daftar PR (PR-nya induknya). */
+export type RawClosingIssue = Omit<RawClosedIssue, "closedByPullRequestsReferences">;
+
+/** PR merged milik kita beserta issue yang ia tutup (`Closes #n`). */
+export interface RawMergedPr extends RawClosedIssuePr {
+    closingIssuesReferences: { nodes: (RawClosingIssue | null)[] };
+}
+
+/** Node hasil `search` yang bukan PullRequest dikembalikan GraphQL sebagai `{}` atau null. */
+export interface RawPrSearch {
+    search: { nodes: (RawMergedPr | Record<string, never> | null)[] };
+}
+
 export interface ContributionRepo {
     /** "owner/repo" */
     name: string;
