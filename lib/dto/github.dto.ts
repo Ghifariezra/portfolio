@@ -51,3 +51,76 @@ export interface PublicRepo {
     contributors: RepoContributor[];
     readme: string | null;
 }
+
+export interface RawGraphqlResponse<T> {
+    data?: T;
+    errors?: { message: string }[];
+}
+
+export interface RawClosedIssuePr {
+    number: number;
+    title: string;
+    url: string;
+    state: string;
+    merged: boolean;
+    mergedAt: string | null;
+    author: { login: string } | null;
+}
+
+export interface RawClosedIssue {
+    number: number;
+    title: string;
+    url: string;
+    closedAt: string | null;
+    stateReason: string | null;
+    author: { login: string } | null;
+    labels: { nodes: { name: string }[] };
+    repository: {
+        nameWithOwner: string;
+        url: string;
+        description: string | null;
+        isPrivate: boolean;
+        stargazerCount: number;
+        primaryLanguage: { name: string } | null;
+    };
+    closedByPullRequestsReferences: { nodes: RawClosedIssuePr[] };
+}
+
+/** Node hasil `search` yang bukan Issue dikembalikan GraphQL sebagai `{}` atau null. */
+export interface RawIssueSearch {
+    search: { nodes: (RawClosedIssue | Record<string, never> | null)[] };
+}
+
+export interface ContributionRepo {
+    /** "owner/repo" */
+    name: string;
+    url: string;
+    about: string | null;
+    stars: number;
+    language: string | null;
+}
+
+export interface ContributionPullRequest {
+    number: number;
+    title: string;
+    url: string;
+    merged: boolean;
+    mergedAt: string | null;
+    author: string | null;
+}
+
+export interface ClosedIssue {
+    number: number;
+    title: string;
+    url: string;
+    closedAt: string;
+    author: string | null;
+    labels: string[];
+    repo: ContributionRepo;
+    pullRequests: ContributionPullRequest[];
+}
+
+export interface ClosedIssuesResult {
+    total: number;
+    issues: ClosedIssue[];
+}
