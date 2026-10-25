@@ -1,5 +1,11 @@
 import type { PublicRepo, RawContributor, RawRepo, RepoContributor, RepoLanguage } from "../../dto/github.dto";
+import type { PublicPostman } from "../../dto/postman.dto";
 import type { GithubClient } from "./github.client";
+import { parseCollection } from "./postman.parser";
+
+const POSTMAN_FILE = /\.postman_collection\.json$/i;
+// Batas ukuran supaya file raksasa tidak membebani Worker.
+const MAX_POSTMAN_BYTES = 2 * 1024 * 1024;
 
 export class GithubService {
     constructor(private readonly client: GithubClient) {}
@@ -30,6 +36,38 @@ export class GithubService {
             languages: GithubService.toLanguages(languages),
             contributors: contributors.map(GithubService.toContributor),
             readme,
+        };
+    }
+
+    /** Postman collection pertama (path paling dangkal) di repo public, sudah di-parse. null kalau tidak ada. */
+    async getPostmanCollection(owner: string, repo: string): Promise<PublicPostman | null> {
+        const raw = await this.client.getRepo(owner, repo);
+        if (!raw || !GithubService.isPublic(raw)) return null;
+
+        const tree = await this.client.getTree(owner, repo, raw.default_branch);
+        const file = tree?.tree
+            .filter((n) => n.type === "blob" && POSTMAN_FILE.test(n.path) && (n.size ?? 0) <= MAX_POSTMAN_BYTES)
+            .sort((a, b) => a.path.split("/").length - b.path.split("/").length)[0];
+        if (!file) return null;
+
+        const content = await this.client.getFileText(owner, repo, file.path, raw.default_branch);
+        if (content === null) return null;
+
+        let json: unknown;
+        try {
+            json = JSON.parse(content);
+        } catch {
+            return null; // bukan JSON valid
+        }
+
+        const collection = parseCollection(json);
+        if (!collection) return null;
+
+        const encodedPath = file.path.split("/").map(encodeURIComponent).join("/");
+        return {
+            path: file.path,
+            blobUrl: `${raw.html_url}/blob/${raw.default_branch}/${encodedPath}`,
+            collection,
         };
     }
 

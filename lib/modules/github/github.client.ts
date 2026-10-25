@@ -8,6 +8,7 @@ import type {
     RawMergedPr,
     RawPrSearch,
     RawRepo,
+    RawTree,
 } from "@lib/dto/github.dto";
 
 const API = "https://api.github.com";
@@ -127,6 +128,26 @@ export class GithubClient extends Fetch {
         if (res.status === 204) return []; // repo kosong
         this.assertOk(res);
         return this.json<RawContributor[]>(res);
+    }
+
+    /** Seluruh file di repo (rekursif) pada branch/ref tertentu. */
+    async getTree(owner: string, repo: string, ref: string): Promise<RawTree | null> {
+        const res = await this.call(`${this.repoPath(owner, repo)}/git/trees/${encodeURIComponent(ref)}?recursive=1`);
+        if (res.status === 404 || res.status === 409) return null; // 409: repo kosong
+        this.assertOk(res);
+        return this.json<RawTree>(res);
+    }
+
+    /** Isi file sebagai teks. Path dikodekan per segmen supaya spasi dan karakter khusus aman. */
+    async getFileText(owner: string, repo: string, path: string, ref: string): Promise<string | null> {
+        const encoded = path.split("/").map(encodeURIComponent).join("/");
+        const res = await this.call(
+            `${this.repoPath(owner, repo)}/contents/${encoded}?ref=${encodeURIComponent(ref)}`,
+            RAW_ACCEPT,
+        );
+        if (res.status === 404) return null;
+        this.assertOk(res);
+        return res.text();
     }
 
     /** Issue closed di repo orang lain yang di-assign ke `login`. GraphQL selalu butuh token. */

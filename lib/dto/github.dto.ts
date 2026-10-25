@@ -22,6 +22,17 @@ export interface RawContributor {
     contributions: number;
 }
 
+export interface RawTreeEntry {
+    path: string;
+    type: string;
+    size?: number;
+}
+
+export interface RawTree {
+    tree: RawTreeEntry[];
+    truncated?: boolean;
+}
+
 export interface RepoLanguage {
     name: string;
     percent: number;
