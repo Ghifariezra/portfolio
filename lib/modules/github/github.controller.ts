@@ -42,4 +42,17 @@ export class GithubController {
 
         return result ? c.json(result) : c.json({ error: "not found" }, 404);
     };
+
+    getDocs = async (c: Context<AppContext, "/:repo/docs">) => {
+        const repo = c.req.param("repo");
+        if (!isValidRepoName(repo)) {
+            return c.json({ error: "invalid repo name" }, 400);
+        }
+
+        // owner dari env, sama seperti getProject.
+        const { GITHUB_TOKEN, GITHUB_USERNAME } = c.var.github;
+        const result = await this.createService(GITHUB_TOKEN).getDocs(GITHUB_USERNAME, repo);
+
+        return result ? c.json(result) : c.json({ error: "not found" }, 404);
+    };
 }
