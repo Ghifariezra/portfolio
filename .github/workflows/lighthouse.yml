@@ -3,7 +3,10 @@ name: Lighthouse CI
 on:
     pull_request:
         branches: ["main"]
-    # Setelah deploy ke GitHub Pages selesai, test situs live (https://ezdev.xyz).
+        paths:
+            - "apps/client/**"
+            - "package.json"
+            - "bun.lock"
     workflow_run:
         workflows: ["Deploy to GitHub Pages"]
         types: [completed]
@@ -23,39 +26,26 @@ jobs:
         if: github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success'
         runs-on: ubuntu-24.04
         timeout-minutes: 15
+        defaults:
+            run:
+                working-directory: apps/client
         steps:
-            - name: Checkout
-              uses: actions/checkout@v7
-
-            - name: Setup pnpm
-              uses: pnpm/action-setup@v6
+            - uses: actions/checkout@v7
+            - uses: oven-sh/setup-bun@v2
               with:
-                  version: 10
-
-            - name: Setup Node
-              uses: actions/setup-node@v7
+                  bun-version: 1.4.4
+            - uses: actions/setup-node@v7
               with:
                   node-version: lts/*
-                  cache: "pnpm"
-
-            - name: Install dependencies
-              run: pnpm install --frozen-lockfile
-
-            - name: Install Chromium (untuk snapshot-routes)
-              if: github.event_name != 'workflow_run'
-              run: pnpm exec playwright install --with-deps chromium
-
-            - name: Build (PR / manual)
-              if: github.event_name != 'workflow_run'
-              run: pnpm build
+            - run: bun install --frozen-lockfile
+            - if: github.event_name != 'workflow_run'
+              run: bunx playwright install --with-deps chromium
+            - if: github.event_name != 'workflow_run'
+              run: bun run build
               env:
                   VITE_API_URL: ${{ vars.VITE_API_URL }}
-
-            - name: Tunggu CDN GitHub Pages
-              if: github.event_name == 'workflow_run'
+            - if: github.event_name == 'workflow_run'
               run: sleep 60
-
-            - name: Run Lighthouse CI
-              run: pnpm exec lhci autorun
+            - run: bunx lhci autorun
               env:
                   LHCI_BASE_URL: ${{ github.event_name == 'workflow_run' && 'https://ezdev.xyz' || '' }}

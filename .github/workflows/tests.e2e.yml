@@ -1,8 +1,6 @@
 name: E2E Tests
 
 on:
-    pull_request:
-        branches: ["main"]
     workflow_call:
     workflow_dispatch:
 
@@ -15,84 +13,69 @@ concurrency:
 
 jobs:
     build:
-        name: build (dist untuk e2e)
         runs-on: ubuntu-24.04
         timeout-minutes: 10
-        outputs:
-            playwright-version: ${{ steps.pw.outputs.version }}
+        defaults:
+            run:
+                working-directory: apps/client
         steps:
             - uses: actions/checkout@v7
-            - uses: pnpm/action-setup@v6
+            - uses: oven-sh/setup-bun@v2
               with:
-                  version: 10
+                  bun-version: 1.4.4
             - uses: actions/setup-node@v7
               with:
                   node-version: lts/*
-                  cache: "pnpm"
-            - run: pnpm install --frozen-lockfile
-            - name: Install Chromium (untuk snapshot-routes)
-              run: pnpm exec playwright install --with-deps chromium
-            - name: Playwright version
-              id: pw
-              run: echo "version=$(pnpm exec playwright --version | awk '{print $2}')" >> "$GITHUB_OUTPUT"
-            - name: Build
-              run: pnpm build
+            - run: bun install --frozen-lockfile
+            - run: bunx playwright install --with-deps chromium
+            - run: bun run build
               env:
                   VITE_API_URL: ${{ vars.VITE_API_URL }}
                   REQUIRE_SNAPSHOT: "1"
             - uses: actions/upload-artifact@v7
               with:
                   name: dist
-                  path: dist/
+                  path: apps/client/dist/
                   retention-days: 1
 
     e2e:
         name: e2e (${{ matrix.project }})
         needs: build
         runs-on: ubuntu-24.04
-        timeout-minutes: 15
-        container:
-            image: mcr.microsoft.com/playwright:v${{ needs.build.outputs.playwright-version }}-noble
-            options: --user 1001
+        timeout-minutes: 20
+        defaults:
+            run:
+                working-directory: apps/client
         strategy:
             fail-fast: false
             matrix:
-                project: ${{ fromJSON(github.event_name == 'pull_request'
-                    && '["chromium"]'
-                    || '["chromium","firefox","webkit","mobile-chrome","mobile-safari"]') }}
+                include: ${{ fromJSON(github.event_name == 'pull_request' && '[{"project":"chromium","browser":"chromium"}]' || '[{"project":"chromium","browser":"chromium"},{"project":"firefox","browser":"firefox"},{"project":"webkit","browser":"webkit"},{"project":"mobile-chrome","browser":"chromium"},{"project":"mobile-safari","browser":"webkit"}]') }}
         steps:
             - uses: actions/checkout@v7
-            - uses: pnpm/action-setup@v6
+            - uses: oven-sh/setup-bun@v2
               with:
-                  version: 10
+                  bun-version: 1.4.4
             - uses: actions/setup-node@v7
               with:
                   node-version: lts/*
-                  cache: "pnpm"
-            - run: pnpm install --frozen-lockfile
-
+            - run: bun install --frozen-lockfile
+            - run: bunx playwright install --with-deps ${{ matrix.browser }}
             - uses: actions/download-artifact@v8
               with:
                   name: dist
-                  path: dist/
-
-            - name: Run E2E tests (${{ matrix.project }})
-              run: pnpm exec playwright test --project=${{ matrix.project }}
+                  path: apps/client/dist/
+            - run: bunx playwright test --project=${{ matrix.project }}
               env:
                   VITE_API_URL: ${{ vars.VITE_API_URL }}
-
-            - name: Upload Playwright report
-              if: ${{ !cancelled() }}
+            - if: ${{ !cancelled() }}
               uses: actions/upload-artifact@v7
               with:
                   name: playwright-report-${{ matrix.project }}
-                  path: playwright-report/
+                  path: apps/client/playwright-report/
                   retention-days: 14
-
-            - name: Upload test results (traces)
-              if: failure()
+            - if: failure()
               uses: actions/upload-artifact@v7
               with:
                   name: test-results-${{ matrix.project }}
-                  path: test-results/
+                  path: apps/client/test-results/
                   retention-days: 7

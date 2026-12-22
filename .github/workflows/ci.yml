@@ -12,41 +12,88 @@ concurrency:
     cancel-in-progress: true
 
 jobs:
-    check:
-        name: check (lint, test, build)
+    changes:
+        runs-on: ubuntu-24.04
+        outputs:
+            client: ${{ steps.diff.outputs.client }}
+            server: ${{ steps.diff.outputs.server }}
+        steps:
+            - uses: actions/checkout@v7
+              with:
+                  fetch-depth: 0
+            - id: diff
+              env:
+                  BASE: ${{ github.event.pull_request.base.sha }}
+              run: |
+                  files=$(git diff --name-only "$BASE"...HEAD)
+                  shared='package\.json$|bun\.lock$|biome\.json$|\.github/workflows/'
+                  for app in client server; do
+                    if grep -qE "^(apps/$app/|$shared)" <<< "$files"; then v=true; else v=false; fi
+                    echo "$app=$v" >> "$GITHUB_OUTPUT"
+                  done
+
+    lint:
+        runs-on: ubuntu-24.04
+        steps:
+            - uses: actions/checkout@v7
+            - uses: oven-sh/setup-bun@v2
+              with:
+                  bun-version: 1.4.4
+            - run: bun install --frozen-lockfile
+            - run: bun run check
+
+    client:
+        needs: changes
+        if: needs.changes.outputs.client == 'true'
         runs-on: ubuntu-24.04
         timeout-minutes: 10
+        defaults:
+            run:
+                working-directory: apps/client
         steps:
-            - name: Checkout
-              uses: actions/checkout@v7
-
-            - name: Setup pnpm
-              uses: pnpm/action-setup@v6
+            - uses: actions/checkout@v7
+            - uses: oven-sh/setup-bun@v2
               with:
-                  version: 10
-
-            - name: Setup Node
-              uses: actions/setup-node@v7
+                  bun-version: 1.4.4
+            - uses: actions/setup-node@v7
               with:
                   node-version: lts/*
-                  cache: "pnpm"
-
-            - name: Install dependencies
-              run: pnpm install --frozen-lockfile
-
-            - name: Format (Biome)
-              run: pnpm format:check
-
-            - name: Check (Biome, lint + format + organize imports)
-              run: pnpm check
-
-            - name: Lint (Biome)
-              run: pnpm lint
-
-            - name: Unit tests (Vitest)
-              run: pnpm test:run
-
-            - name: Type-check and build
-              run: pnpm build
+            - run: bun install --frozen-lockfile
+            - run: bun run test:run
+            - run: bun run build
               env:
                   VITE_API_URL: ${{ vars.VITE_API_URL }}
+
+    e2e:
+        needs: changes
+        if: needs.changes.outputs.client == 'true'
+        uses: ./.github/workflows/tests.e2e.yml
+
+    server:
+        needs: changes
+        if: needs.changes.outputs.server == 'true'
+        runs-on: ubuntu-24.04
+        timeout-minutes: 10
+        defaults:
+            run:
+                working-directory: apps/server
+        steps:
+            - uses: actions/checkout@v7
+            - uses: oven-sh/setup-bun@v2
+              with:
+                  bun-version: 1.4.4
+            - uses: actions/setup-node@v7
+              with:
+                  node-version: lts/*
+            - run: bun install --frozen-lockfile
+            - run: bun run typecheck
+            - run: bun run test
+
+    gate:
+        name: check (lint, test, build)
+        needs: [changes, lint, client, e2e, server]
+        if: always()
+        runs-on: ubuntu-24.04
+        steps:
+            - if: contains(needs.*.result, 'failure') || contains(needs.*.result, 'cancelled')
+              run: exit 1
