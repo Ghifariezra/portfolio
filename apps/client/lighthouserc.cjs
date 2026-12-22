@@ -2,12 +2,12 @@
  * Lighthouse CI. Default-nya mobile + slow 4G terSimulasi (sama seperti PageSpeed Insights / report lu).
  *
  * Dua mode:
- *   - Lokal  : LHCI_BASE_URL kosong -> `vite preview` (hasil `pnpm build`) di localhost:4173.
+ *   - Lokal  : LHCI_BASE_URL kosong -> `vite preview` (hasil `bun run build`) di localhost:4173.
  *              Catatan: API Worker harus mengizinkan origin http://localhost:4173 di CORS,
  *              kalau tidak halaman render state error dan skornya menyesatkan.
  *   - Live   : LHCI_BASE_URL=https://ezdev.xyz -> test situs production (dipakai setelah deploy).
  *
- * Jalankan manual: `pnpm build && pnpm exec lhci autorun`
+ * Jalankan manual: `bun run build && bunx lhci autorun`
  */
 const base = process.env.LHCI_BASE_URL || "";
 const live = base !== "";
@@ -24,7 +24,7 @@ module.exports = {
             ...(live
                 ? {}
                 : {
-                      startServerCommand: "pnpm exec serve dist -l 4173 --no-clipboard",
+                      startServerCommand: "bunx serve dist -l 4173 --no-clipboard",
                       startServerReadyPattern: "Accepting connections",
                       startServerReadyTimeout: 30000,
                   }),

@@ -232,20 +232,12 @@ describe("apps: URLs and dates", () => {
 });
 
 describe("skills", () => {
-    it.each([
-        "language",
-        "framework",
-        "testing",
-        "practice",
-        "database",
-        "devops",
-        "data",
-        "ai",
-        "design",
-        "other",
-    ])("accepts category %s", (category) => {
-        expect(ok(skillCreate, { name: "X", category })).toBe(true);
-    });
+    it.each(["language", "framework", "testing", "practice", "database", "devops", "data", "ai", "design", "other"])(
+        "accepts category %s",
+        (category) => {
+            expect(ok(skillCreate, { name: "X", category })).toBe(true);
+        },
+    );
 
     it("rejects an empty or whitespace-only name", () => {
         expect(ok(skillCreate, { name: "" })).toBe(false);

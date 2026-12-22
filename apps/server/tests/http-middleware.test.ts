@@ -17,10 +17,15 @@ describe("AdminGuard (decision table: token configured? x header)", () => {
             ["an empty string", ""],
             ["1 character", "t"],
             ["23 characters (just below the minimum)", "t".repeat(23)],
-        ])("fails closed with ServiceUnavailableError when the token is %s, even with a matching header", async (_l, token) => {
-            const guard = new AdminGuard(token);
-            await expect(guard.assert(req(`Bearer ${token ?? ""}`))).rejects.toBeInstanceOf(ServiceUnavailableError);
-        });
+        ])(
+            "fails closed with ServiceUnavailableError when the token is %s, even with a matching header",
+            async (_l, token) => {
+                const guard = new AdminGuard(token);
+                await expect(guard.assert(req(`Bearer ${token ?? ""}`))).rejects.toBeInstanceOf(
+                    ServiceUnavailableError,
+                );
+            },
+        );
 
         it.each([24, 25, 64, 200])("accepts a %i character token with a matching header", async (length) => {
             const token = "t".repeat(length);

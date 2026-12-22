@@ -381,14 +381,13 @@ describe("CvVariantsController (custom public router and route ordering)", () =>
         expect(cvVariants.resolveDefaultPublic).toHaveBeenCalledOnce();
     });
 
-    it.each([
-        "/public/cv-variants",
-        `/public/cv-variants/${uuid()}`,
-        "/public/cv-variants/default/resolved",
-    ])("the public router exposes nothing else (%s -> 404)", async (path) => {
-        const { app } = setupCv();
-        expect((await app.request(path)).status).toBe(404);
-    });
+    it.each(["/public/cv-variants", `/public/cv-variants/${uuid()}`, "/public/cv-variants/default/resolved"])(
+        "the public router exposes nothing else (%s -> 404)",
+        async (path) => {
+            const { app } = setupCv();
+            expect((await app.request(path)).status).toBe(404);
+        },
+    );
 
     it("admin GET /default/resolved is matched before /:id/resolved", async () => {
         const { app, cvVariants } = setupCv();

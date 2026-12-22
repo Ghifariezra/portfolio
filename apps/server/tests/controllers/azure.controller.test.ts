@@ -75,14 +75,10 @@ describe("isValidStoreId", () => {
         expect(isValidStoreId(id)).toBe(true);
     });
 
-    it.each([
-        "",
-        "ABC123DEF45",
-        "ABC123DEF4567",
-        "9NBLGGH4NNS!",
-        "9NBLGGH4 NS1",
-        "../../etc/pw",
-    ])("rejects %j", (id) => {
-        expect(isValidStoreId(id)).toBe(false);
-    });
+    it.each(["", "ABC123DEF45", "ABC123DEF4567", "9NBLGGH4NNS!", "9NBLGGH4 NS1", "../../etc/pw"])(
+        "rejects %j",
+        (id) => {
+            expect(isValidStoreId(id)).toBe(false);
+        },
+    );
 });

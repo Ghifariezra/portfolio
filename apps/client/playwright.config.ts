@@ -26,7 +26,7 @@ export default defineConfig({
     ],
     webServer: {
         // di CI, dist/ datang dari artifact job build
-        command: isCI ? "pnpm preview --port 4173 --strictPort" : "pnpm build && pnpm preview --port 4173",
+        command: isCI ? "bun run preview --port 4173 --strictPort" : "bun run build && bun run preview --port 4173",
         url: "http://localhost:4173",
         reuseExistingServer: !isCI,
         timeout: 60_000,

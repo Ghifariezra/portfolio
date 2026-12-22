@@ -121,7 +121,7 @@ describe("AzureClient requests", () => {
 
         const [url, init] = fetchFn.mock.calls[0];
         expect(String(url)).toBe("https://login.microsoftonline.com/tenant/oauth2/token");
-        expect((init?.headers as Record<string, string>)["Content-Type"]).toBe("application/x-www-form-urlencoded");
+        expect(new Headers(init?.headers).get("Content-Type")).toBe("application/x-www-form-urlencoded");
         expect(new URLSearchParams(String(init?.body)).get("client_secret")).toBe("secret");
     });
 
@@ -135,7 +135,7 @@ describe("AzureClient requests", () => {
         const analytics = fetchFn.mock.calls.filter(([u]) => String(u).includes("/appacquisitions"));
         expect(analytics).toHaveLength(2);
         for (const [, init] of analytics) {
-            expect((init?.headers as Record<string, string>).Authorization).toBe("Bearer tok");
+            expect(new Headers(init?.headers).get("Authorization")).toBe("Bearer tok");
         }
         expect(urls.some((u) => u.searchParams.get("groupby") === "market")).toBe(true);
     });

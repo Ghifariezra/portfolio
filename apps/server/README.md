@@ -26,47 +26,42 @@ A small **Hono** API on **Cloudflare Workers** for a portfolio site. It currentl
 
 - **Response cache** via a custom middleware (`cacheResponses`) with a per-status TTL. Only `GET` is cached, and `400`, `500`, and `502` are never cached:
 
-  | Endpoint | `200` | `404` |
-  | --- | --- | --- |
-  | `/projects/:repo` | 10 minutes | 1 minute |
-  | `/azure/apps/:storeId/analytics` | 1 hour | 1 minute |
+    | Endpoint                         | `200`      | `404`    |
+    | -------------------------------- | ---------- | -------- |
+    | `/projects/:repo`                | 10 minutes | 1 minute |
+    | `/azure/apps/:storeId/analytics` | 1 hour     | 1 minute |
 
-  Responses carry an `X-Cache: HIT` or `MISS` header. The cache key is the origin plus the lowercased path, without the query string, so `?cachebust=1` cannot bypass the cache. If the cache store fails, the request is still served as a MISS.
+    Responses carry an `X-Cache: HIT` or `MISS` header. The cache key is the origin plus the lowercased path, without the query string, so `?cachebust=1` cannot bypass the cache. If the cache store fails, the request is still served as a MISS.
 - **Env validation with Zod.** GitHub/Supabase variables and Azure variables are validated by separate schemas, so a missing Azure credential does not break `/projects/:repo` (and the other way around). An incomplete configuration produces a `500`.
 - **Upstream errors are mapped explicitly.** A GitHub or Azure failure becomes `502 upstream error`; any other error becomes `500 internal error`.
 
 ## Endpoints
 
-| Method | Path | Description |
-| --- | --- | --- |
-| `GET` | `/health` | Returns `{ "ok": true }` |
-| `GET` | `/projects/:repo` | Public repo data owned by `GITHUB_USERNAME` |
-| `GET` | `/azure/apps/:storeId/analytics` | Microsoft Store acquisition analytics for one app |
+| Method | Path                             | Description                                       |
+| ------ | -------------------------------- | ------------------------------------------------- |
+| `GET`  | `/health`                        | Returns `{ "ok": true }`                          |
+| `GET`  | `/projects/:repo`                | Public repo data owned by `GITHUB_USERNAME`       |
+| `GET`  | `/azure/apps/:storeId/analytics` | Microsoft Store acquisition analytics for one app |
 
 ### Example `GET /projects/:repo` response
 
 ```json
 {
-  "name": "qa-mini-bootcamp-digtal-skola",
-  "url": "https://github.com/Ghifariezra/qa-mini-bootcamp-digtal-skola",
-  "about": "QA repo",
-  "homepage": null,
-  "topics": ["qa"],
-  "license": "NOASSERTION",
-  "stars": 2,
-  "forks": 0,
-  "archived": false,
-  "isFork": false,
-  "defaultBranch": "main",
-  "pushedAt": "2026-10-01T00:00:00Z",
-  "languages": [
-    { "name": "JavaScript", "percent": 52.6 },
-    { "name": "HTML", "percent": 42.8 }
-  ],
-  "contributors": [
-    { "login": "Ghifariezra", "avatarUrl": "…", "url": "…", "contributions": 10 }
-  ],
-  "readme": "# Hello"
+    "name": "qa-mini-bootcamp-digtal-skola",
+    "url": "https://github.com/Ghifariezra/qa-mini-bootcamp-digtal-skola",
+    "about": "QA repo",
+    "homepage": null,
+    "topics": ["qa"],
+    "license": "NOASSERTION",
+    "stars": 2,
+    "forks": 0,
+    "archived": false,
+    "isFork": false,
+    "defaultBranch": "main",
+    "pushedAt": "2026-10-01T00:00:00Z",
+    "languages": [{ "name": "JavaScript", "percent": 52.6 }, { "name": "HTML", "percent": 42.8 }],
+    "contributors": [{ "login": "Ghifariezra", "avatarUrl": "…", "url": "…", "contributions": 10 }],
+    "readme": "# Hello"
 }
 ```
 
@@ -76,14 +71,14 @@ Languages are sorted by percentage, highest first. `readme` is `null` when the r
 
 ```json
 {
-  "applicationId": "9NBLGGH4NNS1",
-  "range": { "startDate": "2021-10-19", "endDate": "2026-10-19" },
-  "totalInstalls": 100,
-  "topRegions": [
-    { "market": "Indonesia", "installCount": 70, "percentage": 70 },
-    { "market": "United States", "installCount": 30, "percentage": 30 }
-  ],
-  "dataFreshnessAt": "2026-10-18T00:00:00Z"
+    "applicationId": "9NBLGGH4NNS1",
+    "range": { "startDate": "2021-10-19", "endDate": "2026-10-19" },
+    "totalInstalls": 100,
+    "topRegions": [
+        { "market": "Indonesia", "installCount": 70, "percentage": 70 },
+        { "market": "United States", "installCount": 30, "percentage": 30 }
+    ],
+    "dataFreshnessAt": "2026-10-18T00:00:00Z"
 }
 ```
 
@@ -91,13 +86,13 @@ The values above come from test fixtures.
 
 ### Status codes
 
-| Code | When |
-| --- | --- |
-| `200` | Data found |
-| `400` | Invalid repo name or Store ID |
+| Code  | When                                                                          |
+| ----- | ----------------------------------------------------------------------------- |
+| `200` | Data found                                                                    |
+| `400` | Invalid repo name or Store ID                                                 |
 | `404` | GitHub: repo does not exist or is not public. Azure: Microsoft answered `404` |
-| `500` | Env missing or invalid, or an internal error |
-| `502` | GitHub API or Azure/Microsoft API failed |
+| `500` | Env missing or invalid, or an internal error                                  |
+| `502` | GitHub API or Azure/Microsoft API failed                                      |
 
 ## Tech stack
 
@@ -168,38 +163,38 @@ curl http://localhost:8787/azure/apps/YOUR12CHARID/analytics
 
 ### Environment variables
 
-| Variable | Used by | Required | Description |
-| --- | --- | --- | --- |
-| `GITHUB_TOKEN` | `/projects` | yes | GitHub token, must not be empty |
-| `GITHUB_USERNAME` | `/projects` | yes | Owner of the repos this API is allowed to expose |
-| `SUPABASE_URL` | none yet | yes | Must be a valid URL |
-| `SUPABASE_SERVICE_ROLE_KEY` | none yet | yes | Must not be empty |
-| `JWT_SECRET` | none yet | yes | At least 32 characters |
-| `ALLOWED_ORIGINS` | none yet | no | Defaults to an empty string |
-| `APP_ENV` | validated only | no | `development` (default) or `production` |
-| `TENANT_ID` | `/azure` | yes (for `/azure`) | Azure AD tenant |
-| `GRANT_TYPE` | `/azure` | yes (for `/azure`) | e.g. `client_credentials` |
-| `CLIENT_ID` | `/azure` | yes (for `/azure`) | Azure AD application ID |
-| `CLIENT_SECRET` | `/azure` | yes (for `/azure`) | Azure AD client secret |
-| `RESOURCE` | `/azure` | yes (for `/azure`) | Token audience for the Partner Center API |
+| Variable                    | Used by        | Required           | Description                                      |
+| --------------------------- | -------------- | ------------------ | ------------------------------------------------ |
+| `GITHUB_TOKEN`              | `/projects`    | yes                | GitHub token, must not be empty                  |
+| `GITHUB_USERNAME`           | `/projects`    | yes                | Owner of the repos this API is allowed to expose |
+| `SUPABASE_URL`              | none yet       | yes                | Must be a valid URL                              |
+| `SUPABASE_SERVICE_ROLE_KEY` | none yet       | yes                | Must not be empty                                |
+| `JWT_SECRET`                | none yet       | yes                | At least 32 characters                           |
+| `ALLOWED_ORIGINS`           | none yet       | no                 | Defaults to an empty string                      |
+| `APP_ENV`                   | validated only | no                 | `development` (default) or `production`          |
+| `TENANT_ID`                 | `/azure`       | yes (for `/azure`) | Azure AD tenant                                  |
+| `GRANT_TYPE`                | `/azure`       | yes (for `/azure`) | e.g. `client_credentials`                        |
+| `CLIENT_ID`                 | `/azure`       | yes (for `/azure`) | Azure AD application ID                          |
+| `CLIENT_SECRET`             | `/azure`       | yes (for `/azure`) | Azure AD client secret                           |
+| `RESOURCE`                  | `/azure`       | yes (for `/azure`) | Token audience for the Partner Center API        |
 
 > **Honest note:** `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY`, and `JWT_SECRET` are not used by any endpoint yet, but the main env schema validates all of them together. As a result, `GET /projects/:repo` still returns `500` if any of them is missing or invalid. The Azure variables are validated separately and only affect `/azure` routes.
 
 ## Scripts
 
-| Command | Purpose |
-| --- | --- |
-| `pnpm dev` | Run `wrangler dev` |
-| `pnpm test` | Run Vitest once |
-| `pnpm test:watch` | Run Vitest in watch mode |
-| `pnpm test:serial` | Run tests with a single worker and no isolation |
-| `pnpm test:shuffle` | Run tests in random order |
-| `pnpm typecheck` | `tsc --noEmit` |
-| `pnpm check` | Biome lint + format check |
-| `pnpm fix` | Biome check with auto-fix |
-| `pnpm format` / `pnpm lint` | Format or lint only |
-| `pnpm cf-typegen` | Regenerate Worker binding types |
-| `pnpm deploy` | `wrangler deploy --minify` |
+| Command                     | Purpose                                         |
+| --------------------------- | ----------------------------------------------- |
+| `pnpm dev`                  | Run `wrangler dev`                              |
+| `pnpm test`                 | Run Vitest once                                 |
+| `pnpm test:watch`           | Run Vitest in watch mode                        |
+| `pnpm test:serial`          | Run tests with a single worker and no isolation |
+| `pnpm test:shuffle`         | Run tests in random order                       |
+| `pnpm typecheck`            | `tsc --noEmit`                                  |
+| `pnpm check`                | Biome lint + format check                       |
+| `pnpm fix`                  | Biome check with auto-fix                       |
+| `pnpm format` / `pnpm lint` | Format or lint only                             |
+| `pnpm cf-typegen`           | Regenerate Worker binding types                 |
+| `pnpm deploy`               | `wrangler deploy --minify`                      |
 
 ## Testing
 

@@ -206,18 +206,16 @@ describe("ContributionsService.getClosedIssues evidence filter (decision table: 
         { isPrivate: true, closedAt: "2026-10-10T00:00:00Z", stateReason: "NOT_PLANNED", kept: false },
         { isPrivate: false, closedAt: null, stateReason: "NOT_PLANNED", kept: false },
         { isPrivate: true, closedAt: null, stateReason: "NOT_PLANNED", kept: false },
-    ])("private=$isPrivate closedAt=$closedAt stateReason=$stateReason -> kept=$kept (issue found through own PR)", async ({
-        isPrivate,
-        closedAt,
-        stateReason,
-        kept,
-    }) => {
-        const hit = closing(1, { repository: repo({ isPrivate }), closedAt, stateReason });
-        const { service } = build([], [mergedPr(10, [hit])]);
-        const result = await service.getClosedIssues("me");
+    ])(
+        "private=$isPrivate closedAt=$closedAt stateReason=$stateReason -> kept=$kept (issue found through own PR)",
+        async ({ isPrivate, closedAt, stateReason, kept }) => {
+            const hit = closing(1, { repository: repo({ isPrivate }), closedAt, stateReason });
+            const { service } = build([], [mergedPr(10, [hit])]);
+            const result = await service.getClosedIssues("me");
 
-        expect(result.total).toBe(kept ? 1 : 0);
-    });
+            expect(result.total).toBe(kept ? 1 : 0);
+        },
+    );
 
     it("applies the same filter to assigned issues", async () => {
         const { service } = build([

@@ -78,22 +78,19 @@ describe("fromPg (equivalence partitions of Postgres / PostgREST error codes)", 
         expect(err.status).toBe(status);
     });
 
-    it.each([
-        ["99999"],
-        ["42P01"],
-        ["PGRST301"],
-        [""],
-        [undefined],
-    ])("an unmapped code %j becomes a generic 500 and is logged", (code) => {
-        const spy = vi.spyOn(console, "error").mockImplementation(() => {});
-        const err = fromPg({ code, message: "secret internal detail" });
+    it.each([["99999"], ["42P01"], ["PGRST301"], [""], [undefined]])(
+        "an unmapped code %j becomes a generic 500 and is logged",
+        (code) => {
+            const spy = vi.spyOn(console, "error").mockImplementation(() => {});
+            const err = fromPg({ code, message: "secret internal detail" });
 
-        expect(err.constructor).toBe(AppError);
-        expect(err.status).toBe(500);
-        expect(err.message).toBe("Database error");
-        expect(err.details).toBeUndefined();
-        expect(spy).toHaveBeenCalledOnce();
-    });
+            expect(err.constructor).toBe(AppError);
+            expect(err.status).toBe(500);
+            expect(err.message).toBe("Database error");
+            expect(err.details).toBeUndefined();
+            expect(spy).toHaveBeenCalledOnce();
+        },
+    );
 
     it("never leaks the raw Postgres message of an unmapped error to the client", () => {
         vi.spyOn(console, "error").mockImplementation(() => {});

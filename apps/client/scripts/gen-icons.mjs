@@ -1,5 +1,5 @@
 // Menghasilkan src/components/ui/icons.tsx dari ikon yang benar-benar diimport di src/.
-// Jalankan ulang (pnpm gen:icons) setiap menambah ikon baru.
+// Jalankan ulang (bun run gen:icons) setiap menambah ikon baru.
 import { existsSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";

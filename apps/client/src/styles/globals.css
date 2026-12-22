@@ -2,7 +2,7 @@
 @import "tw-animate-css";
 @import "shadcn/tailwind.css";
 @import "@fontsource-variable/jetbrains-mono";
-/* Pastikan font ini terinstal: pnpm add @fontsource-variable/inter @fontsource-variable/space-grotesk */
+/* Pastikan font ini terinstal: bun add @fontsource-variable/inter @fontsource-variable/space-grotesk */
 @import "@fontsource-variable/inter";
 @import "@fontsource-variable/space-grotesk";
 

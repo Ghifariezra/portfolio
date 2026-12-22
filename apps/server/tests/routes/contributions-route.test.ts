@@ -84,7 +84,7 @@ describe("GET /contributions/issues", () => {
 
         expect(String(url)).toBe("https://api.github.com/graphql");
         expect(body.variables.q).toBe("assignee:Ghifariezra is:issue is:closed is:public -user:Ghifariezra");
-        expect((init?.headers as Record<string, string>).Authorization).toBe("Bearer test-token");
+        expect(new Headers(init?.headers).get("Authorization")).toBe("Bearer test-token");
     });
 
     it("drops private repos, not-planned issues, and non-issue nodes", async () => {

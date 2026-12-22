@@ -156,7 +156,7 @@ describe("GET /contributions/issues GitHub requests", () => {
         expect(sent).toContain(ASSIGNED_QUERY);
         expect(sent).toContain(PR_QUERY);
         for (const [, init] of spy.mock.calls) {
-            expect((init?.headers as Record<string, string>).Authorization).toBe("Bearer test-token");
+            expect(new Headers(init?.headers).get("Authorization")).toBe("Bearer test-token");
         }
     });
 });

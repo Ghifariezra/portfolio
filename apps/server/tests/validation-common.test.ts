@@ -121,20 +121,12 @@ describe("monthDate", () => {
         expect(monthDate.parse(input)).toBe(expected);
     });
 
-    it.each([
-        "",
-        "2026",
-        "2026-8",
-        "2026-08-1",
-        "2026-00",
-        "2026-13",
-        "26-08",
-        "2026/08",
-        "2026-08-001",
-        "abcd-08",
-    ])("rejects %j", (value) => {
-        expect(ok(monthDate, value)).toBe(false);
-    });
+    it.each(["", "2026", "2026-8", "2026-08-1", "2026-00", "2026-13", "26-08", "2026/08", "2026-08-001", "abcd-08"])(
+        "rejects %j",
+        (value) => {
+            expect(ok(monthDate, value)).toBe(false);
+        },
+    );
 });
 
 describe("isoDate", () => {

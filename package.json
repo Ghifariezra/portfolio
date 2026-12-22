@@ -1,0 +1,39 @@
+{
+    "name": "portfolio-monorepo",
+    "private": true,
+    "type": "module",
+    "workspaces": [
+        "apps/*"
+    ],
+    "scripts": {
+        "dev:client": "bun run --cwd apps/client dev",
+        "dev:server": "bun run --cwd apps/server dev",
+        "build": "bun run --cwd apps/client build",
+        "typecheck": "bun run --cwd apps/server typecheck",
+        "test": "bun run --cwd apps/server test",
+        "test:e2e": "bun run --cwd apps/client test:e2e",
+        "deploy:server": "bun run --cwd apps/server deploy",
+        "check": "biome check .",
+        "fix": "biome check --write ."
+    },
+    "devDependencies": {
+        "@biomejs/biome": "^2.6.2"
+    },
+    "overrides": {
+        "fast-uri": "^3.1.8",
+        "@hono/node-server": "^1.19.15",
+        "body-parser": "^2.3.0",
+        "browserslist": "^4.28.7",
+        "baseline-browser-mapping": "^2.11.0",
+        "@babel/core": "^7.29.6",
+        "compression": "^1.8.2",
+        "tmp": "^0.2.6",
+        "basic-ftp": "^6.2.1"
+    },
+    "trustedDependencies": [
+        "esbuild",
+        "msw",
+        "sharp",
+        "workerd"
+    ]
+}

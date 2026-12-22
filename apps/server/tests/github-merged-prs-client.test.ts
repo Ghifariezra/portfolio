@@ -33,7 +33,7 @@ describe("GithubClient.getMergedPullRequestsBy request", () => {
         expect(fetchFn).toHaveBeenCalledTimes(1);
         expect(String(url)).toBe("https://api.github.com/graphql");
         expect(init?.method).toBe("POST");
-        expect((init?.headers as Record<string, string>).Authorization).toBe("Bearer test-token");
+        expect(new Headers(init?.headers).get("Authorization")).toBe("Bearer test-token");
         expect(bodyOf(fetchFn).variables).toEqual({
             q: "author:Ghifariezra is:pr is:merged is:public -user:Ghifariezra",
             first: 100,

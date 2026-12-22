@@ -121,6 +121,6 @@ describe("GithubClient requests", () => {
 
         const [url, init] = fetchFn.mock.calls[0];
         expect(String(url)).toBe("https://api.github.com/repos/Ghifariezra/a%20b%2F..%2Fc");
-        expect((init?.headers as Record<string, string>).Authorization).toBe("Bearer test-token");
+        expect(new Headers(init?.headers).get("Authorization")).toBe("Bearer test-token");
     });
 });
