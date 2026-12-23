@@ -17,9 +17,9 @@ jobs:
               with:
                   github-token: ${{ secrets.GITHUB_TOKEN }}
 
-            - name: Enable auto-merge for npm patch updates
+            - name: Enable auto-merge for Bun patch updates
               if: >-
-                  steps.meta.outputs.package-ecosystem == 'npm_and_yarn' &&
+                  steps.meta.outputs.package-ecosystem == 'bun' &&
                   steps.meta.outputs.update-type == 'version-update:semver-patch'
               run: gh pr merge --auto --squash "$PR_URL"
               env:
