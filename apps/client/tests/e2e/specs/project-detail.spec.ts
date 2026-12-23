@@ -1,10 +1,11 @@
 import { expect, test } from "@e2e/fixtures";
-import { forceGithubRepo, isGithubRepo, isProjectDetail, mockResponse } from "@e2e/helpers/api-mocks";
+import { forceGithubRepo, isGithubRepo, isProjectDetail, mockProjectsList, mockResponse } from "@e2e/helpers/api-mocks";
 import { ProjectDetailPage } from "@e2e/pages/project-detail.page";
 import { ProjectsPage } from "@e2e/pages/projects.page";
 import type { Page } from "@playwright/test";
 
 async function openFirstProject(page: Page) {
+    await mockProjectsList(page);
     const projectsPage = new ProjectsPage(page);
     await projectsPage.goto();
     await projectsPage.locators.cardTitleLinks.first().click();

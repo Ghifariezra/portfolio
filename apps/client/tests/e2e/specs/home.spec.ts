@@ -1,6 +1,56 @@
 import { expect, test } from "@e2e/fixtures";
-import { EMPTY_CONTRIBUTIONS, isContributions, mockResponse } from "@e2e/helpers/api-mocks";
+import {
+    EMPTY_CONTRIBUTIONS,
+    isCertificationsList,
+    isContributions,
+    isSkillsList,
+    mockResponse,
+    SAMPLE_CERTIFICATIONS_RESPONSE,
+    SAMPLE_SKILLS_RESPONSE,
+} from "@e2e/helpers/api-mocks";
 import { HomePage } from "@e2e/pages/home.page";
+import type { Page } from "@playwright/test";
+
+const CONTRIBUTIONS_RESPONSE = {
+    total: 4,
+    issues: [1, 2, 3, 4].map((number) => ({
+        number,
+        title: `Resolved issue ${number}`,
+        url: `https://github.com/example/repo/issues/${number}`,
+        closedAt: `2026-01-0${number}T00:00:00.000Z`,
+        author: null,
+        labels: [],
+        repo: {
+            name: "example/repo",
+            url: "https://github.com/example/repo",
+            about: null,
+            stars: 42,
+            language: "TypeScript",
+        },
+        pullRequests: [],
+    })),
+};
+
+async function homePageWithContributions(page: Page) {
+    await mockResponse(page, isContributions, 200, CONTRIBUTIONS_RESPONSE);
+    const homePage = new HomePage(page);
+    await homePage.goto();
+    return homePage;
+}
+
+async function homePageWithCertifications(page: Page) {
+    await mockResponse(page, isCertificationsList, 200, SAMPLE_CERTIFICATIONS_RESPONSE);
+    const homePage = new HomePage(page);
+    await homePage.goto();
+    return homePage;
+}
+
+async function homePageWithSkills(page: Page) {
+    await mockResponse(page, isSkillsList, 200, SAMPLE_SKILLS_RESPONSE);
+    const homePage = new HomePage(page);
+    await homePage.goto();
+    return homePage;
+}
 
 test.describe("Home page", () => {
     test.describe("Hero", () => {
@@ -66,7 +116,8 @@ test.describe("Home page", () => {
     });
 
     test.describe("Skills", () => {
-        test("should display at least 1 skill group with a title", async ({ homePage }) => {
+        test("should display at least 1 skill group with a title", async ({ page }) => {
+            const homePage = await homePageWithSkills(page);
             const { skillCards, skillCardTitles } = homePage.locators;
 
             await expect(skillCards).not.toHaveCount(0);
@@ -74,7 +125,8 @@ test.describe("Home page", () => {
             await expect(skillCardTitles.first()).not.toBeEmpty();
         });
 
-        test("should navigate to skills section from 'All skills'", async ({ homePage }) => {
+        test("should navigate to skills section from 'All skills'", async ({ page }) => {
+            const homePage = await homePageWithSkills(page);
             await homePage.locators.allSkillsLink.click();
 
             await expect(homePage.page).toHaveURL(/\/about#skills$/);
@@ -82,7 +134,8 @@ test.describe("Home page", () => {
     });
 
     test.describe("Open source", () => {
-        test("should display latest contributions with stats", async ({ homePage }) => {
+        test("should display latest contributions with stats", async ({ page }) => {
+            const homePage = await homePageWithContributions(page);
             const { contributionItems, contributionTitles, contributionStatValues } = homePage.locators;
 
             await expect(contributionItems).not.toHaveCount(0);
@@ -91,14 +144,16 @@ test.describe("Home page", () => {
             await expect(contributionStatValues).toHaveCount(3);
         });
 
-        test("should show at most 3 contributions", async ({ homePage }) => {
+        test("should show at most 3 contributions", async ({ page }) => {
+            const homePage = await homePageWithContributions(page);
             const { contributionItems } = homePage.locators;
 
             await expect(contributionItems.first()).toBeVisible();
             expect(await contributionItems.count()).toBeLessThanOrEqual(3);
         });
 
-        test("should open contribution links safely in a new tab", async ({ homePage }) => {
+        test("should open contribution links safely in a new tab", async ({ page }) => {
+            const homePage = await homePageWithContributions(page);
             const { contributionItems } = homePage.locators;
 
             await expect(contributionItems.first()).toBeVisible();
@@ -110,7 +165,8 @@ test.describe("Home page", () => {
             }
         });
 
-        test("should navigate to contributions page from 'All contributions'", async ({ homePage }) => {
+        test("should navigate to contributions page from 'All contributions'", async ({ page }) => {
+            const homePage = await homePageWithContributions(page);
             await homePage.locators.allContributionsLink.click();
 
             await expect(homePage.page).toHaveURL(/\/contribute$/);
@@ -139,7 +195,8 @@ test.describe("Home page", () => {
     });
 
     test.describe("Certifications", () => {
-        test("should display at least 1 certification", async ({ homePage }) => {
+        test("should display at least 1 certification", async ({ page }) => {
+            const homePage = await homePageWithCertifications(page);
             const { certificationItems, certificationTitles } = homePage.locators;
 
             await expect(certificationItems).not.toHaveCount(0);
@@ -147,7 +204,8 @@ test.describe("Home page", () => {
             await expect(certificationTitles.first()).not.toBeEmpty();
         });
 
-        test("should navigate to certifications section from 'All certifications'", async ({ homePage }) => {
+        test("should navigate to certifications section from 'All certifications'", async ({ page }) => {
+            const homePage = await homePageWithCertifications(page);
             await homePage.locators.allCertificationsLink.click();
 
             await expect(homePage.page).toHaveURL(/\/about#certifications$/);
