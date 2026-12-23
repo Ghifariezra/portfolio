@@ -21,32 +21,32 @@ A React portfolio with an admin dashboard, live GitHub data on project pages, a 
 ## Table of contents
 
 - [Personal Portfolio](#personal-portfolio)
-  - [Table of contents](#table-of-contents)
-  - [Overview](#overview)
-  - [Features](#features)
-    - [Public pages](#public-pages)
-    - [Open-source contributions](#open-source-contributions)
-    - [README viewer](#readme-viewer)
-    - [CV generator](#cv-generator)
-    - [Admin dashboard](#admin-dashboard)
-  - [Tech stack](#tech-stack)
-  - [Architecture](#architecture)
-    - [API surfaces](#api-surfaces)
-    - [Caching](#caching)
-    - [Admin internals](#admin-internals)
-  - [Project structure](#project-structure)
-  - [Getting started](#getting-started)
-  - [Scripts](#scripts)
-  - [Testing](#testing)
-    - [What is covered](#what-is-covered)
-    - [How the tests get their data](#how-the-tests-get-their-data)
-    - [Not covered yet](#not-covered-yet)
-  - [Performance and SEO](#performance-and-seo)
-  - [CI/CD](#cicd)
-    - [Workflows](#workflows)
-    - [Branch protection](#branch-protection)
-    - [Dependency updates](#dependency-updates)
-  - [Conventions](#conventions)
+    - [Table of contents](#table-of-contents)
+    - [Overview](#overview)
+    - [Features](#features)
+        - [Public pages](#public-pages)
+        - [Open-source contributions](#open-source-contributions)
+        - [README viewer](#readme-viewer)
+        - [CV generator](#cv-generator)
+        - [Admin dashboard](#admin-dashboard)
+    - [Tech stack](#tech-stack)
+    - [Architecture](#architecture)
+        - [API surfaces](#api-surfaces)
+        - [Caching](#caching)
+        - [Admin internals](#admin-internals)
+    - [Project structure](#project-structure)
+    - [Getting started](#getting-started)
+    - [Scripts](#scripts)
+    - [Testing](#testing)
+        - [What is covered](#what-is-covered)
+        - [How the tests get their data](#how-the-tests-get-their-data)
+        - [Not covered yet](#not-covered-yet)
+    - [Performance and SEO](#performance-and-seo)
+    - [CI/CD](#cicd)
+        - [Workflows](#workflows)
+        - [Branch protection](#branch-protection)
+        - [Dependency updates](#dependency-updates)
+    - [Conventions](#conventions)
 
 ## Overview
 
@@ -72,6 +72,7 @@ Home and About load each section's data independently, so a failing endpoint aff
 ### Open-source contributions
 
 The `/contribute` page lists issues in other people's public repositories that were assigned to me and closed, with the pull request that closed each one as evidence.
+
 - **Stats strip:** resolved issues, merged pull requests (counted once per unique PR, since one PR can close several issues), and repositories.
 - **Grouped by repository:** name, language, stars, description, and the number of issues. Repositories with the most recent contribution come first.
 - **Issue cards:** issue number, close date, who opened it, labels, and the linked pull requests with a merged badge.
@@ -88,6 +89,7 @@ flowchart LR
 ```
 
 Things worth knowing:
+
 - Private repositories and issues closed as "not planned" are dropped by the API.
 - The API reads up to 100 issues and up to 5 closing pull requests per issue.
 - The assignee is configured on the server, so the endpoint cannot be used to query arbitrary GitHub users.
@@ -95,6 +97,7 @@ Things worth knowing:
 ### README viewer
 
 The README of each linked GitHub repository is rendered inside the project page:
+
 - GitHub Flavored Markdown (`react-markdown`, `remark-gfm`) with heading anchors
 - Syntax highlighting with Shiki, light and dark themes via CSS variables
 - Mermaid diagrams, rendered client-side with `securityLevel: "strict"`; an invalid diagram falls back to a code block
@@ -354,15 +357,18 @@ flowchart LR
 ```
 
 **CI** (`ci.yml`), on pull requests to `main`
+
 - One job, `check (lint, test, build)`: `pnpm check` (Biome), `pnpm test:run` (Vitest), then `pnpm build` (type-check, build, SEO tags) with `VITE_API_URL` from repository variables.
 
 **E2E Tests** (`tests.e2e.yml`)
+
 - Triggers: pull requests to `main`, manual runs, and calls from the deploy workflow.
 - A matrix runs the five Playwright projects in parallel. `fail-fast` is off, so one failure does not hide the results of the others. Each job has a 20-minute timeout.
 - The HTML report is uploaded for every run (14 days), and traces on failure (7 days).
 - A newer run on the same ref cancels the previous one.
 
 **Deploy to GitHub Pages** (`deploy.yml`)
+
 1. **e2e:** reuses the workflow above.
 2. **build:** runs only if e2e passes. It builds with `VITE_API_URL` from repository variables, then copies `404.html` from `index.html` so SPA routing works on Pages.
 3. **deploy:** publishes the build.
@@ -372,12 +378,14 @@ It runs on pushes to `main` and manual runs. Because deploy depends on e2e, a fa
 **README-only pushes do not deploy.** A push to `main` that touches only `README.md` skips the deploy workflow. Pull requests still run CI and E2E, so required checks always report.
 
 **Dependabot auto-merge** (`dependabot-auto-merge.yml`)
+
 - For Dependabot pull requests whose npm update is a patch, it enables auto-merge. The merge still waits for the required checks.
 - Grouped updates mix minor and patch versions, so in practice those pull requests are reviewed and merged by hand.
 
 ### Branch protection
 
 `main` is protected by a ruleset: changes go through a pull request, force pushes and deletion are blocked, and these status checks must pass before merging:
+
 - `e2e (chromium)`, `e2e (webkit)`, `e2e (mobile-chrome)`
 - `check (lint, test, build)`
 

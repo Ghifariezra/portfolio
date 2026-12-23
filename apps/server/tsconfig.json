@@ -1,0 +1,18 @@
+{
+    "compilerOptions": {
+        "target": "ESNext",
+        "module": "ESNext",
+        "moduleResolution": "Bundler",
+        "strict": true,
+        "skipLibCheck": true,
+        "noEmit": true,
+        "lib": ["ESNext"],
+        "paths": {
+            "@/*": ["./src/*"],
+            "@lib/*": ["./lib/*"]
+        },
+        "types": ["./worker-configuration.d.ts", "@cloudflare/vitest-plugin/types", "node"]
+    },
+    "include": ["src/**/*", "lib/**/*", "tests/**/*", "worker-configuration.d.ts"],
+    "exclude": ["node_modules", ".wrangler"]
+}

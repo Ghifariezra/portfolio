@@ -1,0 +1,32 @@
+{
+    "name": "portfolio-server",
+    "type": "module",
+    "version": "0.0.1",
+    "private": true,
+    "scripts": {
+        "dev": "wrangler dev",
+        "deploy": "wrangler deploy --minify",
+        "cf-typegen": "wrangler types --env-interface CloudflareBindings",
+        "typecheck": "tsc --noEmit",
+        "test": "vitest run",
+        "test:watch": "vitest",
+        "test:serial": "vitest run --max-workers=1 --no-isolate",
+        "test:shuffle": "vitest run --sequence.shuffle",
+        "format": "biome format --write .",
+        "lint": "biome lint .",
+        "check": "biome check .",
+        "fix": "biome check --write ."
+    },
+    "dependencies": {
+        "@supabase/supabase-js": "^2.106.0",
+        "hono": "^4.12.19",
+        "zod": "^4.4.3"
+    },
+    "devDependencies": {
+        "@cloudflare/vitest-plugin": "^1.4.4",
+        "@types/node": "^25.9.1",
+        "typescript": "^6.0.3",
+        "vitest": "^4.1.12",
+        "wrangler": "^4.4.0"
+    }
+}

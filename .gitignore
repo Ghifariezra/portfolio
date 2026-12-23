@@ -1,11 +1,6 @@
 # Logs
 logs
 *.log
-npm-debug.log*
-yarn-debug.log*
-yarn-error.log*
-pnpm-debug.log*
-lerna-debug.log*
 
 node_modules
 dist
@@ -13,26 +8,32 @@ dist-ssr
 *.local
 stats.html
 
-# Editor directories and files
+# Editor
 !.vscode/extensions.json
 .idea
-.lighthouseci
 .DS_Store
 *.suo
 *.ntvs*
 *.njsproj
 *.sln
 *.sw?
-docs/*
 
+# Local files
+docs/*
 changes_current_branch.txt
 codebase-dump.txt
-scripts/*
-!scripts/prerender-seo.mjs
-!scripts/gen-icons.mjs
-!scripts/snapshot-routes.mjs
-.env
+apps/client/scripts/*
+!apps/client/scripts/prerender-seo.mjs
+!apps/client/scripts/gen-icons.mjs
+!apps/client/scripts/snapshot-routes.mjs
 
+# Env
+.env
+.dev.vars
+.wrangler
+
+# Test output
+.lighthouseci
 test-results/
 playwright-report/
 playwright/.cache/
