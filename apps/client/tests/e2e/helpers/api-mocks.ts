@@ -41,6 +41,12 @@ function fulfillPatchedJson(route: Route, response: Awaited<ReturnType<typeof fe
 /** GET .../api/v1/public/projects */
 export const isProjectsList = (url: URL) => url.pathname.replace(/\/+$/, "").endsWith(`${PUBLIC}/projects`);
 
+/** GET .../api/v1/public/certifications */
+export const isCertificationsList = (url: URL) => url.pathname.replace(/\/+$/, "").endsWith(`${PUBLIC}/certifications`);
+
+/** GET .../api/v1/public/skills */
+export const isSkillsList = (url: URL) => url.pathname.replace(/\/+$/, "").endsWith(`${PUBLIC}/skills`);
+
 /** GET .../api/v1/public/projects/<slug> */
 export const isProjectDetail = (url: URL) => url.pathname.includes(`${PUBLIC}/projects/`);
 
@@ -60,6 +66,46 @@ export const isContributions = (url: URL) => url.pathname.replace(/\/+$/, "").en
 /** Response valid untuk "belum ada kontribusi". */
 export const EMPTY_CONTRIBUTIONS = { total: 0, issues: [] };
 
+export const SAMPLE_CERTIFICATIONS_RESPONSE = {
+    data: [
+        {
+            id: "e2e-certification",
+            education_id: null,
+            name: "E2E Certification",
+            issuer: "Test issuer",
+            issued_date: "2025-01-01",
+            expires_date: null,
+            credential_id: null,
+            credential_url: null,
+            report_url: null,
+            summary: null,
+            sort_order: 0,
+        },
+    ],
+};
+
+export const SAMPLE_SKILLS_RESPONSE = {
+    data: [{ id: "e2e-skill", name: "Playwright", category: "Testing", sort_order: 0 }],
+};
+
+export const SAMPLE_PROJECT = {
+    id: "e2e-project",
+    slug: "e2e-project",
+    github_repo: null,
+    title: "E2E project",
+    description: "Stable project data for browser tests.",
+    repo_url: "https://github.com/example/e2e-project",
+    live_url: "https://example.com/e2e-project",
+    image_url: null,
+    status: "completed",
+    featured: true,
+    sort_order: 0,
+    start_date: "2025-01-01",
+    end_date: null,
+    bullets: [],
+    skills: [],
+};
+
 /** Ganti response endpoint yang cocok dengan status dan body tertentu. */
 export async function mockResponse(page: Page, match: (url: URL) => boolean, status: number, body: unknown) {
     await page.route(match, (route) => {
@@ -68,20 +114,20 @@ export async function mockResponse(page: Page, match: (url: URL) => boolean, sta
     });
 }
 
+export async function mockProjectsList(page: Page) {
+    await mockResponse(page, isProjectsList, 200, { data: [SAMPLE_PROJECT] });
+}
+
+export async function mockProjectData(page: Page) {
+    await mockProjectsList(page);
+    await mockResponse(page, isProjectDetail, 200, { data: SAMPLE_PROJECT });
+}
+
 /**
- * Ambil response detail project yang asli, lalu paksa `github_repo` terisi supaya
- * GithubSection pasti dirender (tanpa ini, section-nya tidak ada kalau project tidak punya repo).
+ * Use stable project data and set `github_repo` so the GitHub section is rendered.
  */
 export async function forceGithubRepo(page: Page, repo = "octocat/hello-world") {
-    await page.route(isProjectDetail, async (route) => {
-        if (!isApiCall(route)) return route.fallback();
-
-        const response = await fetchDecodable(route);
-        if (!response.ok()) return route.fulfill({ response });
-
-        const body = (await response.json()) as { data: Record<string, unknown> };
-        return fulfillPatchedJson(route, response, { ...body, data: { ...body.data, github_repo: repo } });
-    });
+    await mockResponse(page, isProjectDetail, 200, { data: { ...SAMPLE_PROJECT, github_repo: repo } });
 }
 
 /**

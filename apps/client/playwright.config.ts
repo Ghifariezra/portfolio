@@ -8,7 +8,8 @@ export default defineConfig({
     fullyParallel: true,
     forbidOnly: isCI,
     retries: isCI ? 1 : 0,
-    workers: isCI ? 2 : undefined,
+    // The E2E app uses live APIs; keep parallel requests bounded to avoid transient failures.
+    workers: 2,
     reporter: isCI
         ? [["github"], ["html", { open: "never" }], ["junit", { outputFile: "test-results/junit.xml" }]]
         : [["list"], ["html", { open: "never" }]],

@@ -1,3 +1,4 @@
+import { mockProjectData } from "@e2e/helpers/api-mocks";
 import { AboutPage } from "@e2e/pages/about.page";
 import { AppsPage } from "@e2e/pages/apps.page";
 import { ContributionsPage } from "@e2e/pages/contributions.page";
@@ -33,6 +34,7 @@ export const test = base.extend<Fixtures>({
     },
     // Slug tidak di-hardcode: masuk lewat list, klik project pertama
     projectDetailPage: async ({ page }, use) => {
+        await mockProjectData(page);
         const projectsPage = new ProjectsPage(page);
         await projectsPage.goto();
         await projectsPage.locators.cardTitleLinks.first().click();

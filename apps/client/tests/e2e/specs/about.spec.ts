@@ -1,5 +1,15 @@
 import { readFile } from "node:fs/promises";
 import { expect, test } from "@e2e/fixtures";
+import { isCertificationsList, mockResponse, SAMPLE_CERTIFICATIONS_RESPONSE } from "@e2e/helpers/api-mocks";
+import { AboutPage } from "@e2e/pages/about.page";
+import type { Page } from "@playwright/test";
+
+async function aboutPageWithCertifications(page: Page) {
+    await mockResponse(page, isCertificationsList, 200, SAMPLE_CERTIFICATIONS_RESPONSE);
+    const aboutPage = new AboutPage(page);
+    await aboutPage.goto();
+    return aboutPage;
+}
 
 test.describe("About page", () => {
     test.describe("Profile header", () => {
@@ -134,7 +144,8 @@ test.describe("About page", () => {
     });
 
     test.describe("Certifications", () => {
-        test("should display at least 1 certification with name and issuer", async ({ aboutPage }) => {
+        test("should display at least 1 certification with name and issuer", async ({ page }) => {
+            const aboutPage = await aboutPageWithCertifications(page);
             const { certificationItems, certificationTitles, certificationIssuers } = aboutPage.locators;
 
             await expect(certificationItems).not.toHaveCount(0);
@@ -146,7 +157,8 @@ test.describe("About page", () => {
             }
         });
 
-        test("should open credential and report links safely in a new tab", async ({ aboutPage }) => {
+        test("should open credential and report links safely in a new tab", async ({ page }) => {
+            const aboutPage = await aboutPageWithCertifications(page);
             const { certificationItems, certificationLinks } = aboutPage.locators;
 
             await expect(certificationItems.first()).toBeVisible();
