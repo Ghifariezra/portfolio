@@ -50,7 +50,7 @@ A React portfolio with an admin dashboard, live GitHub data on project pages, a 
 
 ## Overview
 
-This is the frontend of my personal portfolio. It talks to a separate API ([`portfolio-api`](https://github.com/Ghifariezra/portofolio-api): Hono on Cloudflare Workers with Supabase) and validates every response with Zod at runtime, so a change in the API contract shows up in one place instead of breaking the UI quietly.
+This monorepo holds my personal portfolio: a React client (`apps/client`) and a Hono API on Cloudflare Workers with Supabase (`apps/server`). The client validates every response with Zod at runtime, so a change in the API contract shows up in one place instead of breaking the UI quietly.
 
 Content (projects, apps, experience, education, certifications, skills, CV variants) is managed from a built-in admin dashboard rather than hard-coded.
 
@@ -193,121 +193,78 @@ The API returns errors in two shapes (`{ error: "..." }` and `{ error: { message
 
 ## Project structure
 
-<details>
-<summary>Show the source tree</summary>
-
 ```
-src/
-├── app/                 # providers, query client, router
-├── components/
-│   ├── layout/          # navbar, nav items, theme toggle, 404
-│   ├── markdown/        # markdown renderer, code block, mermaid, file tree
-│   └── ui/              # shared primitives
-├── config/              # env (API prefixes), cache (stale times), site metadata
-├── features/
-│   ├── admin/           # shell, login, dashboard, one folder per resource
-│   ├── apps/            # app directory and Store metrics
-│   ├── contributions/   # resolved issues grouped by repo, stats, issue cards
-│   ├── cv/              # PDF document, download button, CV query
-│   ├── home/            # home page sections
-│   ├── portfolio/       # about page sections
-│   └── projects/        # list, filters, detail, GitHub sections, README viewer
-├── hooks/               # shared hooks
-├── lib/
-│   ├── api/             # public client, admin client, typed errors
-│   ├── auth/            # admin token store
-│   ├── markdown/        # Shiki highlighter, file-tree parser
-│   ├── schemas/         # shared Zod schemas
-│   ├── utils/           # cn, formatting, url helpers
-│   └── seo.ts           # head and meta helpers
-├── routes/              # file-based routes (public and admin/_authed/*)
-└── styles/              # globals, theme tokens, README styling
+apps/
+  client/              # React app (GitHub Pages)
+    src/
+    tests/e2e/
+    scripts/
+  server/              # Hono API (Cloudflare Workers), see apps/server/README.md
+    src/
+    lib/
+    tests/
+.github/workflows/     # CI, E2E, deploys, Lighthouse
+biome.json             # shared lint and format rules
+package.json           # Bun workspaces and root scripts
 ```
 
-Inside a feature: `api/` (queries), `components/`, `hooks/`, `lib/` (pure helpers), `pages/`, `schemas/`.
-
-```
-tests/
-└── e2e/
-    ├── fixtures/        # test.extend: one fixture per page (homePage, aboutPage, ...)
-    ├── helpers/         # route matchers and mock helpers (api-mocks.ts)
-    ├── locators/        # locators per page, based on roles and accessible names
-    ├── pages/           # page objects (goto + locators)
-    └── specs/           # *.spec.ts, one per page
-
-.github/
-├── dependabot.yml       # npm and GitHub Actions updates
-└── workflows/           # ci, tests.e2e, deploy, dependabot-auto-merge
-```
-
-</details>
+Paths such as `src/...` elsewhere in this file are relative to `apps/client`.
 
 ## Getting started
 
-**Requirements:** Node.js (LTS) and [pnpm](https://pnpm.io) 10.
+**Requirements:** [Bun](https://bun.sh) 1.4 and Node.js (LTS).
 
 ```bash
-# 1. Install dependencies
-pnpm install
-
-# 2. Start the dev server
-pnpm dev
+bun install
+bun run dev:server   # API on http://localhost:8787
+bun run dev:client   # app on http://localhost:5173
 ```
 
-Then open `http://localhost:5173`.
-
-**API address.** `VITE_API_URL` is optional in development: it defaults to `/api`, which the Vite dev server proxies to a local API at `http://127.0.0.1:8787`, so no CORS setup is needed. To use a deployed API instead, set the variable. For a production build, set it to the Worker URL.
-
-```env
-VITE_API_URL=<your-api-url>
-```
-
-`pnpm preview` serves the production build, and it also falls back to the `/api` proxy when `VITE_API_URL` was not set at build time. If the local API is not running, requests fail with `ECONNREFUSED`; build with the variable set to preview real data.
+`VITE_API_URL` is optional in development: it defaults to `/api`, which Vite proxies to the local API. For a production build, set it to the Worker URL. The server reads its secrets from `apps/server/.dev.vars`.
 
 **Admin.** Go to `/admin/login` and enter the API's admin token.
 
 ## Scripts
 
-| Command                       | Purpose                                                                          |
-| ----------------------------- | -------------------------------------------------------------------------------- |
-| `pnpm dev`                    | Start the dev server                                                             |
-| `pnpm build`                  | Type-check (`tsc -b`), build for production, and add SEO tags to the static HTML |
-| `pnpm preview`                | Preview the production build                                                     |
-| `pnpm check`                  | Biome: lint, format, organize imports                                            |
-| `pnpm lint`                   | Linter only                                                                      |
-| `pnpm format`                 | Format files                                                                     |
-| `pnpm fix`                    | Auto-fix Biome issues                                                            |
-| `pnpm test` / `pnpm test:run` | Vitest in watch mode / a single run                                              |
-| `pnpm test:ui`                | Vitest UI                                                                        |
-| `pnpm test:e2e`               | Run the E2E tests on all projects                                                |
-| `pnpm test:e2e:fast`          | Run the E2E tests on Chromium only                                               |
-| `pnpm test:e2e:headed`        | Chromium with a visible browser                                                  |
-| `pnpm test:e2e:ui`            | Playwright UI mode                                                               |
-| `pnpm test:e2e:report`        | Open the last HTML report                                                        |
+Run from the repository root.
+
+| Command                 | Purpose                       |
+| ----------------------- | ----------------------------- |
+| `bun run dev:client`    | Vite dev server               |
+| `bun run dev:server`    | `wrangler dev`                |
+| `bun run build`         | Build the client              |
+| `bun run typecheck`     | Type-check the server         |
+| `bun run test`          | Server tests (Vitest)         |
+| `bun run test:e2e`      | Client E2E tests (Playwright) |
+| `bun run check`         | Biome on the whole repo       |
+| `bun run fix`           | Biome auto-fix                |
+| `bun run deploy:server` | Deploy the Worker             |
 
 ## Testing
+
+Run the Playwright commands below from `apps/client`.
 
 End-to-end tests use Playwright with the page object pattern. In CI they run against five projects: `chromium`, `firefox`, `webkit`, `mobile-chrome`, and `mobile-safari`.
 
 ```bash
 # one-time: download browsers
-pnpm exec playwright install --with-deps
+bunx playwright install --with-deps
 
 # fast local run (Chromium only)
-pnpm test:e2e:fast
+bun run test:e2e:fast
 
 # all five projects
-pnpm exec playwright test
+bunx playwright test
 
 # one file, or the interactive UI
-pnpm exec playwright test tests/e2e/specs/home.spec.ts
-pnpm exec playwright test --ui
+bunx playwright test tests/e2e/specs/home.spec.ts
+bunx playwright test --ui
 
 # open the last HTML report
-pnpm exec playwright show-report
+bunx playwright show-report
 ```
 
-Playwright builds and serves the app by itself, so `pnpm dev` does not need to be running. The API address comes from `VITE_API_URL`, which `playwright.config.ts` defaults to the live API. Set the variable to test against another backend. Tests have a 60 second timeout and assertions wait up to 15 seconds, which leaves room for the live API and for Firefox starting cold. The HTML report is written to `playwright-report/`, and failed runs leave traces in `test-results/`.
+Playwright builds and serves the app by itself, so `bun run dev` does not need to be running. The API address comes from `VITE_API_URL`, which `playwright.config.ts` defaults to the live API. Set the variable to test against another backend. Tests have a 60 second timeout and assertions wait up to 15 seconds, which leaves room for the live API and for Firefox starting cold. The HTML report is written to `playwright-report/`, and failed runs leave traces in `test-results/`.
 
 ### What is covered
 
@@ -345,64 +302,26 @@ The admin dashboard, the 404 page, the theme toggle, and the successful GitHub d
 
 ### Workflows
 
-Four GitHub Actions workflows, using pnpm 10 and Node LTS.
+GitHub Actions with Bun and Node LTS.
 
-```mermaid
-flowchart LR
-    PR["Pull request to main"] --> CI["CI<br/>lint, unit tests, build"]
-    PR --> E2E["E2E tests<br/>5 Playwright projects"]
-    Push["Push to main"] --> E2E2["E2E tests<br/>(reused workflow)"]
-    E2E2 -->|"pass"| Build["Build<br/>+ 404.html copy"]
-    Build --> Deploy["Deploy to GitHub Pages"]
-```
+| Workflow                    | Trigger                            | What it does                                                    |
+| --------------------------- | ---------------------------------- | --------------------------------------------------------------- |
+| `ci.yml`                    | Pull request to `main`             | Biome, then client and/or server jobs for the apps that changed |
+| `tests.e2e.yml`             | Called by CI and deploy, or manual | Chromium on pull requests, five projects otherwise              |
+| `deploy.yml`                | Push to `main` touching the client | E2E, build, GitHub Pages                                        |
+| `deploy-server.yml`         | Push to `main` touching the server | Check, typecheck, test, deploy the Worker                       |
+| `lighthouse.yml`            | Client pull requests, after deploy | Lighthouse CI                                                   |
+| `dependabot-auto-merge.yml` | Dependabot pull requests           | Auto-merge for eligible updates                                 |
 
-**CI** (`ci.yml`), on pull requests to `main`
-
-- One job, `check (lint, test, build)`: `pnpm check` (Biome), `pnpm test:run` (Vitest), then `pnpm build` (type-check, build, SEO tags) with `VITE_API_URL` from repository variables.
-
-**E2E Tests** (`tests.e2e.yml`)
-
-- Triggers: pull requests to `main`, manual runs, and calls from the deploy workflow.
-- A matrix runs the five Playwright projects in parallel. `fail-fast` is off, so one failure does not hide the results of the others. Each job has a 20-minute timeout.
-- The HTML report is uploaded for every run (14 days), and traces on failure (7 days).
-- A newer run on the same ref cancels the previous one.
-
-**Deploy to GitHub Pages** (`deploy.yml`)
-
-1. **e2e:** reuses the workflow above.
-2. **build:** runs only if e2e passes. It builds with `VITE_API_URL` from repository variables, then copies `404.html` from `index.html` so SPA routing works on Pages.
-3. **deploy:** publishes the build.
-
-It runs on pushes to `main` and manual runs. Because deploy depends on e2e, a failing Playwright project blocks the release. A deploy that is already running is not cancelled by a newer push; the next one waits.
-
-**README-only pushes do not deploy.** A push to `main` that touches only `README.md` skips the deploy workflow. Pull requests still run CI and E2E, so required checks always report.
-
-**Dependabot auto-merge** (`dependabot-auto-merge.yml`)
-
-- For Dependabot pull requests whose npm update is a patch, it enables auto-merge. The merge still waits for the required checks.
-- Grouped updates mix minor and patch versions, so in practice those pull requests are reviewed and merged by hand.
+Changes to the root `package.json` or `bun.lock` count for both apps.
 
 ### Branch protection
 
-`main` is protected by a ruleset: changes go through a pull request, force pushes and deletion are blocked, and these status checks must pass before merging:
-
-- `e2e (chromium)`, `e2e (webkit)`, `e2e (mobile-chrome)`
-- `check (lint, test, build)`
-
-`e2e (firefox)` and `e2e (mobile-safari)` run on every pull request but are not required, because they have been the ones to fail when the live API was slow. A failure there still blocks the deploy after merge.
+`main` accepts changes through pull requests. The required check is `check (lint, test, build)`, which fails if any CI job fails.
 
 ### Dependency updates
 
-Dependabot (`.github/dependabot.yml`) opens pull requests for two ecosystems:
-
-| Ecosystem           | Schedule                            | Grouping                                                                                                                                   |
-| ------------------- | ----------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------ |
-| npm (pnpm lockfile) | Weekly, Monday 07:00 (Asia/Jakarta) | Minor and patch updates in one pull request. Major updates are ignored and handled by hand. New releases wait 3 days before being proposed |
-| GitHub Actions      | Monthly                             | All action updates in one pull request                                                                                                     |
-
-Commit titles follow Conventional Commits (`chore(deps)`, `chore(deps-dev)`, `chore(ci)`).
-
-Because the build and deploy jobs only run on `main`, an Actions update that touches them is not fully exercised until it is merged. Watch the next deploy after merging one.
+Dependabot checks the `bun` ecosystem weekly (minor and patch updates grouped, majors ignored, 3-day cooldown) and GitHub Actions monthly.
 
 ## Conventions
 
